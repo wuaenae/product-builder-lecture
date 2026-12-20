@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="버튼 한 번으로 로또 6/45 번호 6개를 5게임(A~E) 무작위로 추천해주는 웹 프로그램입니다."
+  />
+  <title>로또 6/45 번호 추천기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-paper: #f3f1ec;
+      --bg-paper-deep: #e8e4dc;
+      --surface-ticket: #ffffff;
+      --surface-muted: #f8f7f3;
+      --ink-primary: #16181d;
+      --ink-secondary: #565c67;
+      --ink-muted: #8a909b;
+      --line-soft: #e6e2d9;
+      --line-dashed: #d3cec2;
+      --accent-dark: #16181d;
+      --accent-dark-hover: #282c34;
+      --accent-success: #15803d;
+
+      /* 동행복권 로또 6/45 공 색상 */
+      --ball-yellow-top: #ffd95c;
+      --ball-yellow-main: #eab308;
+      --ball-yellow-bottom: #b98500;
+
+      --ball-blue-top: #74b2ff;
+      --ball-blue-main: #3b82f6;
+      --ball-blue-bottom: #1d4ed8;
+
+      --ball-red-top: #ff8a8a;
+      --ball-red-main: #ef4444;
+      --ball-red-bottom: #b91c1c;
+
+      --ball-gray-top: #a8b1bf;
+      --ball-gray-main: #64748b;
+      --ball-gray-bottom: #334155;
+
+      --ball-green-top: #6ee7a0;
+      --ball-green-main: #22c55e;
+      --ball-green-bottom: #15803d;
+
+      --shadow-ticket:
+        0 1px 2px rgba(22, 24, 29, 0.04),
+        0 10px 28px -8px rgba(22, 24, 29, 0.1),
+        0 24px 48px -18px rgba(22, 24, 29, 0.08);
+      --radius-ticket: 20px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100svh;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.72), transparent 55%),
+        radial-gradient(ellipse at 85% 100%, rgba(214, 206, 192, 0.45), transparent 55%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .page-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 8px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.65rem, 4.5vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--ink-primary);
+    }
+
+    .page-header p {
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Primary Ticket Surface */
+    .ticket {
+      position: relative;
+      background: var(--surface-ticket);
+      border-radius: var(--radius-ticket);
+      box-shadow: var(--shadow-ticket);
+      overflow: hidden;
+    }
+
+    .ticket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-ticket);
+      box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.06);
+      pointer-events: none;
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px 14px;
+      background: linear-gradient(180deg, #fcfbf9 0%, #ffffff 100%);
+    }
+
+    .ticket-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ticket-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .ticket-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticket-meta-right {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Perforated divider with side notches */
+    .perforation {
+      position: relative;
+      height: 1px;
+      border-top: 1.5px dashed var(--line-dashed);
+      margin: 0 20px;
+    }
+
+    .perforation::before,
+    .perforation::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--bg-paper);
+      transform: translateY(-50%);
+      box-shadow: inset 0 1px 2px rgba(22, 24, 29, 0.08);
+    }
+
+    .perforation::before {
+      left: -29px;
+    }
+
+    .perforation::after {
+      right: -29px;
+    }
+
+    /* Game Rows */
+    .games-list {
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line-soft);
+      transition: background-color 0.18s ease;
+    }
+
+    .game-row:last-child {
+      border-bottom: none;
+    }
+
+    .game-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      user-select: none;
+    }
+
+    .game-letter {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+
+    .game-mode {
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: -0.02em;
+    }
+
+    .balls-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .balls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .ball {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      user-select: none;
+    }
+
+    .ball.placeholder {
+      background: var(--surface-muted);
+      color: #c2bdb2;
+      border: 1.5px dashed #dcd7cb;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .ball.filled {
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+      box-shadow:
+        0 4px 10px -2px rgba(22, 24, 29, 0.22),
+        0 1px 2px rgba(22, 24, 29, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.16),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ball.filled::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 9px;
+      width: 14px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.65), transparent 72%);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .ball.filled:hover {
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .ball.yellow {
+      background: radial-gradient(circle at 32% 28%, var(--ball-yellow-top), var(--ball-yellow-main) 54%, var(--ball-yellow-bottom) 100%);
+      color: #2c2000;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .ball.blue {
+      background: radial-gradient(circle at 32% 28%, var(--ball-blue-top), var(--ball-blue-main) 54%, var(--ball-blue-bottom) 100%);
+    }
+
+    .ball.red {
+      background: radial-gradient(circle at 32% 28%, var(--ball-red-top), var(--ball-red-main) 54%, var(--ball-red-bottom) 100%);
+    }
+
+    .ball.gray {
+      background: radial-gradient(circle at 32% 28%, var(--ball-gray-top), var(--ball-gray-main) 54%, var(--ball-gray-bottom) 100%);
+    }
+
+    .ball.green {
+      background: radial-gradient(circle at 32% 28%, var(--ball-green-top), var(--ball-green-main) 54%, var(--ball-green-bottom) 100%);
+    }
+
+    .ball.pop {
+      animation: ballPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    @keyframes ballPop {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.55) rotate(-18deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    .row-stats {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      min-height: 1em;
+      padding-left: 2px;
+    }
+
+    .reroll-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        color 0.16s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        transform 0.2s ease;
+    }
+
+    .reroll-btn:hover:not(:disabled) {
+      color: var(--ink-primary);
+      background-color: var(--surface-muted);
+      border-color: var(--line-soft);
+    }
+
+    .reroll-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .reroll-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .reroll-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .reroll-btn.spinning svg {
+      animation: spinOnce 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes spinOnce {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .page-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Ticket Footer Controls */
+    .ticket-footer {
+      padding: 18px 24px 22px;
+      background: var(--surface-muted);
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    .summary-bar strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 50px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent-dark);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 24, 29, 0.18);
+      transition:
+        background-color 0.16s ease,
+        transform 0.14s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(22, 24, 29, 0.22);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 2px 6px rgba(22, 24, 29, 0.18);
+    }
+
+    .btn-primary svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn-secondary {
+      height: 50px;
+      padding: 0 18px;
+      border: 1px solid var(--line-dashed);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        transform 0.14s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #faf9f6;
+      border-color: #b7b1a4;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary.copied {
+      color: var(--accent-success);
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .btn-secondary svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    /* Legend & Disclaimer */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+      padding: 0 6px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.yellow { background: var(--ball-yellow-main); }
+    .legend-dot.blue { background: var(--ball-blue-main); }
+    .legend-dot.red { background: var(--ball-red-main); }
+    .legend-dot.gray { background: var(--ball-gray-main); }
+    .legend-dot.green { background: var(--ball-green-main); }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-secondary);
+      background: #ffffff;
+      border: 1px solid var(--line-dashed);
+      border-radius: 5px;
+      box-shadow: 0 1px 0 var(--line-soft);
+    }
+
+    /* History Section (appears after 2nd generation) */
+    .history-panel {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-panel.visible {
+      display: flex;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-head h2 {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .history-clear {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .history-clear:hover {
+      color: var(--ink-primary);
+      text-decoration: underline;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-soft);
+    }
+
+    .history-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .history-preview {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .history-restore {
+      border: 1px solid var(--line-soft);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .history-restore:hover {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #16181d;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 500px) {
+      body {
+        padding: 20px 12px 32px;
+      }
+
+      .ticket-top {
+        padding: 16px 16px 12px;
+      }
+
+      .perforation {
+        margin: 0 14px;
+      }
+
+      .perforation::before {
+        left: -23px;
+      }
+
+      .perforation::after {
+        right: -23px;
+      }
+
+      .games-list {
+        padding: 8px 16px;
+      }
+
+      .game-row {
+        grid-template-columns: 24px 1fr 28px;
+        gap: 8px;
+        padding: 11px 0;
+      }
+
+      .balls {
+        gap: 5px;
+      }
+
+      .ball {
+        width: clamp(32px, 10.6vw, 40px);
+        height: clamp(32px, 10.6vw, 40px);
+        font-size: clamp(0.84rem, 2.8vw, 0.98rem);
+      }
+
+      .ball.filled::after {
+        top: 4px;
+        left: 7px;
+        width: 11px;
+        height: 6px;
+      }
+
+      .row-stats {
+        font-size: 0.65rem;
+      }
+
+      .reroll-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .ticket-footer {
+        padding: 16px 16px 18px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="page-header">
+      <h1>로또 6/45 번호 추천기</h1>
+      <p>버튼을 누르면 1~45 중 중복 없는 6개 번호를 5게임 추천합니다.</p>
+    </header>
+
+    <section class="ticket" aria-label="로또 5게임 추천 결과">
+      <div class="ticket-top">
+        <div class="ticket-brand">
+          <span class="ticket-title">자동 추천 용지</span>
+          <span class="ticket-subtitle" id="drawTimestamp">발행 대기 중</span>
+        </div>
+        <div class="ticket-meta-right" id="drawCount">0회 추천</div>
+      </div>
+
+      <div class="perforation" aria-hidden="true"></div>
+
+      <div class="games-list" id="gamesList" aria-live="polite" aria-atomic="false"></div>
+
+      <div class="ticket-footer">
+        <div class="summary-bar">
+          <span>총 <strong>5게임</strong> (각 6개 번호)</span>
+          <span>예상 금액 <strong>5,000원</strong></span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="generateBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span id="generateBtnLabel">번호 5게임 추천받기</span>
+          </button>
+          <button type="button" class="btn-secondary" id="copyBtn" disabled aria-label="추천 번호 전체 복사">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="copyBtnLabel">전체 복사</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-panel" id="historyPanel" aria-label="이전 추천 기록">
+      <div class="history-head">
+        <h2>이전 추천 기록</h2>
+        <button type="button" class="history-clear" id="clearHistoryBtn">지우기</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="page-footer">
+      <div class="legend" aria-label="번호 구간별 색상 안내">
+        <span class="legend-item"><span class="legend-dot yellow"></span>1–10</span>
+        <span class="legend-item"><span class="legend-dot blue"></span>11–20</span>
+        <span class="legend-item"><span class="legend-dot red"></span>21–30</span>
+        <span class="legend-item"><span class="legend-dot gray"></span>31–40</span>
+        <span class="legend-item"><span class="legend-dot green"></span>41–45</span>
+      </div>
+      <p class="shortcut-hint">키보드 <kbd>Space</kbd> 로 빠르게 다시 추천받을 수 있습니다.</p>
+      <p class="disclaimer">모든 번호는 암호학적 난수로 무작위 추첨되며 당첨을 보장하지 않습니다.</p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const GAME_LABELS = ["A", "B", "C", "D", "E"];
+      const MIN_NUM = 1;
+      const MAX_NUM = 45;
+      const PICK_COUNT = 6;
+      const MAX_HISTORY = 5;
+
+      const gamesListEl = document.getElementById("gamesList");
+      const generateBtn = document.getElementById("generateBtn");
+      const generateBtnLabel = document.getElementById("generateBtnLabel");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnLabel = document.getElementById("copyBtnLabel");
+      const drawTimestampEl = document.getElementById("drawTimestamp");
+      const drawCountEl = document.getElementById("drawCount");
+      const historyPanelEl = document.getElementById("historyPanel");
+      const historyListEl = document.getElementById("historyList");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const toastEl = document.getElementById("toast");
+
+      let currentGames = [];
+      let history = [];
+      let drawCount = 0;
+      let toastTimer = null;
+      let copyResetTimer = null;
+
+      /**
+       * Modulo bias 없는 안전한 정수 난수 반환 [min, max]
+       */
+      function randomInt(min, max) {
+        const range = max - min + 1;
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          const maxUint = 0xffffffff;
+          const limit = maxUint - (maxUint % range);
+          const buf = new Uint32Array(1);
+          let value;
+          do {
+            window.crypto.getRandomValues(buf);
+            value = buf[0];
+          } while (value >= limit);
+          return min + (value % range);
+        }
+        return min + Math.floor(Math.random() * range);
+      }
+
+      function generateSingleGame() {
+        const pool = [];
+        for (let n = MIN_NUM; n <= MAX_NUM; n += 1) {
+          pool.push(n);
+        }
+        // Fisher-Yates 부분 셔플
+        for (let i = pool.length - 1; i > pool.length - 1 - PICK_COUNT; i -= 1) {
+          const j = randomInt(0, i);
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(pool.length - PICK_COUNT).sort((a, b) => a - b);
+      }
+
+      function generateFiveGames() {
+        const games = [];
+        const seen = new Set();
+        while (games.length < GAME_LABELS.length) {
+          const game = generateSingleGame();
+          const key = game.join(",");
+          if (!seen.has(key)) {
+            seen.add(key);
+            games.push(game);
+          }
+        }
+        return games;
+      }
+
+      function getBallColorClass(num) {
+        if (num <= 10) return "yellow";
+        if (num <= 20) return "blue";
+        if (num <= 30) return "red";
+        if (num <= 40) return "gray";
+        return "green";
+      }
+
+      function getGameStats(nums) {
+        let odd = 0;
+        let sum = 0;
+        for (const n of nums) {
+          sum += n;
+          if (n % 2 !== 0) odd += 1;
+        }
+        const even = nums.length - odd;
+        return `홀 ${odd} : 짝 ${even} · 합 ${sum}`;
+      }
+
+      function formatTimestamp(date) {
+        const pad = (v) => String(v).padStart(2, "0");
+        return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      }
+
+      function formatShortTime(date) {
+        const pad = (v) => String(v).padStart(2, "0");
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2000);
+      }
+
+      function createRerollButton(rowIndex, enabled) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reroll-btn";
+        btn.id = `rerollBtn${GAME_LABELS[rowIndex]}`;
+        btn.disabled = !enabled;
+        btn.setAttribute("aria-label", `${GAME_LABELS[rowIndex]} 게임만 다시 추천`);
+        btn.title = `${GAME_LABELS[rowIndex]} 게임만 다시 추천`;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        `;
+        btn.addEventListener("click", () => rerollRow(rowIndex));
+        return btn;
+      }
+
+      function renderPlaceholderRows() {
+        gamesListEl.innerHTML = "";
+        GAME_LABELS.forEach((label, rowIndex) => {
+          const row = document.createElement("div");
+          row.className = "game-row";
+
+          const labelEl = document.createElement("div");
+          labelEl.className = "game-label";
+          labelEl.innerHTML = `<span class="game-letter">${label}</span><span class="game-mode">대기</span>`;
+
+          const wrap = document.createElement("div");
+          wrap.className = "balls-wrap";
+
+          const balls = document.createElement("div");
+          balls.className = "balls";
+          for (let i = 0; i < PICK_COUNT; i += 1) {
+            const dot = document.createElement("span");
+            dot.className = "ball placeholder";
+            dot.textContent = "?";
+            balls.appendChild(dot);
+          }
+
+          wrap.appendChild(balls);
+          row.append(labelEl, wrap, createRerollButton(rowIndex, false));
+          gamesListEl.appendChild(row);
+        });
+      }
+
+      function renderGames(games, animateRowIndex = null) {
+        gamesListEl.innerHTML = "";
+        games.forEach((nums, rowIndex) => {
+          const label = GAME_LABELS[rowIndex];
+          const row = document.createElement("div");
+          row.className = "game-row";
+
+          const labelEl = document.createElement("div");
+          labelEl.className = "game-label";
+          labelEl.innerHTML = `<span class="game-letter">${label}</span><span class="game-mode">자동</span>`;
+
+          const wrap = document.createElement("div");
+          wrap.className = "balls-wrap";
+
+          const balls = document.createElement("div");
+          balls.className = "balls";
+
+          const shouldAnimate = animateRowIndex === null || animateRowIndex === rowIndex;
+          nums.forEach((num, ballIndex) => {
+            const ball = document.createElement("span");
+            ball.className = `ball filled ${getBallColorClass(num)}${shouldAnimate ? " pop" : ""}`;
+            if (shouldAnimate) {
+              const delayMs =
+                animateRowIndex === null
+                  ? rowIndex * 45 + ballIndex * 28
+                  : ballIndex * 32;
+              ball.style.setProperty("--delay", `${delayMs}ms`);
+            }
+            ball.textContent = String(num).padStart(2, "0");
+            ball.setAttribute("aria-label", `${num}`);
+            balls.appendChild(ball);
+          });
+
+          const stats = document.createElement("div");
+          stats.className = "row-stats";
+          stats.textContent = getGameStats(nums);
+
+          wrap.append(balls, stats);
+          row.append(labelEl, wrap, createRerollButton(rowIndex, true));
+          gamesListEl.appendChild(row);
+        });
+      }
+
+      function renderHistory() {
+        if (history.length === 0) {
+          historyPanelEl.classList.remove("visible");
+          historyListEl.innerHTML = "";
+          return;
+        }
+        historyPanelEl.classList.add("visible");
+        historyListEl.innerHTML = "";
+
+        history.forEach((entry, index) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const timeEl = document.createElement("span");
+          timeEl.className = "history-time";
+          timeEl.textContent = formatShortTime(entry.time);
+
+          const previewEl = document.createElement("span");
+          previewEl.className = "history-preview";
+          previewEl.textContent = `A: ${entry.games[0].map((n) => String(n).padStart(2, "0")).join(" ")} 외 4게임`;
+
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "history-restore";
+          restoreBtn.textContent = "불러오기";
+          restoreBtn.addEventListener("click", () => {
+            currentGames = entry.games.map((g) => [...g]);
+            currentTimestamp = entry.time;
+            drawTimestampEl.textContent = formatTimestamp(entry.time);
+            renderGames(currentGames, null);
+            copyBtn.disabled = false;
+            showToast(`${formatShortTime(entry.time)} 추천 번호를 불러왔습니다.`);
+          });
+
+          item.append(timeEl, previewEl, restoreBtn);
+          historyListEl.appendChild(item);
+        });
+      }
+
+      function pushCurrentToHistory(timestamp) {
+        if (currentGames.length === 0) return;
+        history.unshift({
+          games: currentGames.map((g) => [...g]),
+          time: timestamp,
+        });
+        if (history.length > MAX_HISTORY) {
+          history.length = MAX_HISTORY;
+        }
+        renderHistory();
+      }
+
+      let currentTimestamp = null;
+
+      function handleGenerateAll() {
+        if (currentGames.length > 0 && currentTimestamp) {
+          pushCurrentToHistory(currentTimestamp);
+        }
+        currentGames = generateFiveGames();
+        currentTimestamp = new Date();
+        drawCount += 1;
+
+        drawTimestampEl.textContent = formatTimestamp(currentTimestamp);
+        drawCountEl.textContent = `${drawCount}회 추천`;
+        generateBtnLabel.textContent = "5게임 다시 추천받기";
+        copyBtn.disabled = false;
+
+        renderGames(currentGames, null);
+      }
+
+      function rerollRow(rowIndex) {
+        if (currentGames.length === 0) return;
+        const otherKeys = new Set(
+          currentGames
+            .filter((_, idx) => idx !== rowIndex)
+            .map((g) => g.join(","))
+        );
+        let nextGame;
+        do {
+          nextGame = generateSingleGame();
+        } while (otherKeys.has(nextGame.join(",")));
+
+        currentGames[rowIndex] = nextGame;
+        currentTimestamp = new Date();
+        drawTimestampEl.textContent = formatTimestamp(currentTimestamp);
+
+        renderGames(currentGames, rowIndex);
+        const newBtn = document.getElementById(`rerollBtn${GAME_LABELS[rowIndex]}`);
+        if (newBtn) {
+          newBtn.classList.add("spinning");
+          setTimeout(() => newBtn.classList.remove("spinning"), 400);
+        }
+      }
+
+      function formatGamesForCopy() {
+        const lines = currentGames.map((nums, idx) => {
+          const formatted = nums.map((n) => String(n).padStart(2, "0")).join(", ");
+          return `${GAME_LABELS[idx]}: ${formatted}`;
+        });
+        return `[로또 6/45 추천 번호]\n${lines.join("\n")}`;
+      }
+
+      async function handleCopyAll() {
+        if (currentGames.length === 0) return;
+        const text = formatGamesForCopy();
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          copyBtn.classList.add("copied");
+          copyBtnLabel.textContent = "복사됨";
+          showToast("5게임 번호가 클립보드에 복사되었습니다.");
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            copyBtn.classList.remove("copied");
+            copyBtnLabel.textContent = "전체 복사";
+          }, 1800);
+        } catch {
+          showToast("복사에 실패했습니다. 직접 선택해 복사해주세요.");
+        }
+      }
+
+      generateBtn.addEventListener("click", handleGenerateAll);
+      copyBtn.addEventListener("click", handleCopyAll);
+      clearHistoryBtn.addEventListener("click", () => {
+        history = [];
+        renderHistory();
+        showToast("이전 추천 기록을 지웠습니다.");
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.code !== "Space") return;
+        const tag = event.target && event.target.tagName;
+        if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          return;
+        }
+        event.preventDefault();
+        handleGenerateAll();
+      });
+
+      renderPlaceholderRows();
+    })();
+  </script>
+</body>
+</html>
