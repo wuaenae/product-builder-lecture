@@ -310,12 +310,17 @@
     }
 
     .bonus-caption {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
       font-size: 0.65rem;
       font-weight: 600;
       color: var(--ink-muted);
       letter-spacing: -0.02em;
       white-space: nowrap;
-      padding-right: 4px;
+      line-height: 1.5;
+      pointer-events: none;
     }
 
     .ball {
@@ -1179,6 +1184,13 @@
           bonusBall.title = "보너스 번호";
           bonusBall.setAttribute("aria-label", `보너스 번호 ${bonus}`);
           bonusSlot.appendChild(bonusBall);
+
+          const bonusCaption = document.createElement("span");
+          bonusCaption.className = "bonus-caption";
+          bonusCaption.setAttribute("aria-hidden", "true");
+          bonusCaption.textContent = "보너스";
+          bonusSlot.appendChild(bonusCaption);
+
           balls.appendChild(bonusSlot);
 
           const statsWrap = document.createElement("div");
@@ -1186,10 +1198,7 @@
           const stats = document.createElement("span");
           stats.className = "row-stats";
           stats.textContent = getGameStats(nums);
-          const bonusCaption = document.createElement("span");
-          bonusCaption.className = "bonus-caption";
-          bonusCaption.textContent = `+ 보너스 ${String(bonus).padStart(2, "0")}`;
-          statsWrap.append(stats, bonusCaption);
+          statsWrap.appendChild(stats);
 
           wrap.append(balls, statsWrap);
           row.append(labelEl, wrap, createRerollButton(rowIndex, true));
