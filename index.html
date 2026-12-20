@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="버튼 한 번으로 로또 6/45 번호 6개를 5게임(A~E) 무작위로 추천해주는 웹 프로그램입니다."
+    content="버튼 한 번으로 로또 6/45 번호 6개와 보너스 번호 1개를 5게임(A~E) 무작위로 추천해주는 웹 프로그램입니다."
   />
   <title>로또 6/45 번호 추천기</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffd95c'/%3E%3Cstop offset='55%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23b98500'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='%232c2000'%3E6%3C/text%3E%3C/svg%3E"
+  />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -94,7 +99,7 @@
 
     .app {
       width: 100%;
-      max-width: 560px;
+      max-width: 590px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -263,8 +268,54 @@
     .balls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: nowrap;
+    }
+
+    .bonus-sep {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1;
+      padding: 0 2px;
+      user-select: none;
+      flex: 0 0 auto;
+    }
+
+    .bonus-slot {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .ball.bonus.filled {
+      box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 0 3.5px #d3cec2,
+        0 4px 10px -2px rgba(22, 24, 29, 0.22),
+        0 1px 2px rgba(22, 24, 29, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.16),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    }
+
+    .row-stats-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-left: 2px;
+    }
+
+    .bonus-caption {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      padding-right: 4px;
     }
 
     .ball {
@@ -758,43 +809,49 @@
       }
 
       .games-list {
-        padding: 8px 16px;
+        padding: 8px 12px;
       }
 
       .game-row {
-        grid-template-columns: 24px 1fr 28px;
-        gap: 8px;
+        grid-template-columns: 22px 1fr 26px;
+        gap: 6px;
         padding: 11px 0;
       }
 
       .balls {
-        gap: 5px;
+        gap: 4px;
+      }
+
+      .bonus-sep {
+        font-size: 0.85rem;
+        padding: 0 1px;
       }
 
       .ball {
-        width: clamp(32px, 10.6vw, 40px);
-        height: clamp(32px, 10.6vw, 40px);
-        font-size: clamp(0.84rem, 2.8vw, 0.98rem);
+        width: clamp(27px, 8.2vw, 38px);
+        height: clamp(27px, 8.2vw, 38px);
+        font-size: clamp(0.75rem, 2.35vw, 0.94rem);
       }
 
       .ball.filled::after {
-        top: 4px;
-        left: 7px;
-        width: 11px;
-        height: 6px;
+        top: 3px;
+        left: 6px;
+        width: 9px;
+        height: 5px;
       }
 
-      .row-stats {
-        font-size: 0.65rem;
+      .row-stats,
+      .bonus-caption {
+        font-size: 0.62rem;
       }
 
       .reroll-btn {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
       }
 
       .ticket-footer {
-        padding: 16px 16px 18px;
+        padding: 16px 14px 18px;
       }
 
       .actions {
@@ -821,7 +878,7 @@
   <main class="app">
     <header class="page-header">
       <h1>로또 6/45 번호 추천기</h1>
-      <p>버튼을 누르면 1~45 중 중복 없는 6개 번호를 5게임 추천합니다.</p>
+      <p>버튼을 누르면 1~45 중 중복 없는 6개 번호와 보너스 번호 1개를 5게임 추천합니다.</p>
     </header>
 
     <section class="ticket" aria-label="로또 5게임 추천 결과">
@@ -839,7 +896,7 @@
 
       <div class="ticket-footer">
         <div class="summary-bar">
-          <span>총 <strong>5게임</strong> (각 6개 번호)</span>
+          <span>총 <strong>5게임</strong> (본번호 6개 + 보너스 1개)</span>
           <span>예상 금액 <strong>5,000원</strong></span>
         </div>
         <div class="actions">
@@ -934,12 +991,24 @@
         for (let n = MIN_NUM; n <= MAX_NUM; n += 1) {
           pool.push(n);
         }
-        // Fisher-Yates 부분 셔플
-        for (let i = pool.length - 1; i > pool.length - 1 - PICK_COUNT; i -= 1) {
+        const totalPick = PICK_COUNT + 1;
+        // Fisher-Yates 부분 셔플 (본번호 6개 + 보너스 1개)
+        for (let i = pool.length - 1; i > pool.length - 1 - totalPick; i -= 1) {
           const j = randomInt(0, i);
           [pool[i], pool[j]] = [pool[j], pool[i]];
         }
-        return pool.slice(pool.length - PICK_COUNT).sort((a, b) => a - b);
+        const picked = pool.slice(pool.length - totalPick);
+        const bonus = picked[0];
+        const numbers = picked.slice(1).sort((a, b) => a - b);
+        return { numbers, bonus };
+      }
+
+      function getGameKey(game) {
+        return `${game.numbers.join(",")}+${game.bonus}`;
+      }
+
+      function cloneGame(game) {
+        return { numbers: [...game.numbers], bonus: game.bonus };
       }
 
       function generateFiveGames() {
@@ -947,7 +1016,7 @@
         const seen = new Set();
         while (games.length < GAME_LABELS.length) {
           const game = generateSingleGame();
-          const key = game.join(",");
+          const key = getGameKey(game);
           if (!seen.has(key)) {
             seen.add(key);
             games.push(game);
@@ -972,7 +1041,7 @@
           if (n % 2 !== 0) odd += 1;
         }
         const even = nums.length - odd;
-        return `홀 ${odd} : 짝 ${even} · 합 ${sum}`;
+        return `본번호 홀 ${odd} : 짝 ${even} · 합 ${sum}`;
       }
 
       function formatTimestamp(date) {
@@ -1034,6 +1103,21 @@
             balls.appendChild(dot);
           }
 
+          const sep = document.createElement("span");
+          sep.className = "bonus-sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "+";
+          balls.appendChild(sep);
+
+          const bonusSlot = document.createElement("span");
+          bonusSlot.className = "bonus-slot";
+          const bonusDot = document.createElement("span");
+          bonusDot.className = "ball placeholder bonus";
+          bonusDot.textContent = "?";
+          bonusDot.setAttribute("aria-label", "보너스 번호 대기");
+          bonusSlot.appendChild(bonusDot);
+          balls.appendChild(bonusSlot);
+
           wrap.appendChild(balls);
           row.append(labelEl, wrap, createRerollButton(rowIndex, false));
           gamesListEl.appendChild(row);
@@ -1042,7 +1126,8 @@
 
       function renderGames(games, animateRowIndex = null) {
         gamesListEl.innerHTML = "";
-        games.forEach((nums, rowIndex) => {
+        games.forEach((game, rowIndex) => {
+          const { numbers: nums, bonus } = game;
           const label = GAME_LABELS[rowIndex];
           const row = document.createElement("div");
           row.className = "game-row";
@@ -1073,11 +1158,40 @@
             balls.appendChild(ball);
           });
 
-          const stats = document.createElement("div");
+          const sep = document.createElement("span");
+          sep.className = "bonus-sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "+";
+          balls.appendChild(sep);
+
+          const bonusSlot = document.createElement("span");
+          bonusSlot.className = "bonus-slot";
+          const bonusBall = document.createElement("span");
+          bonusBall.className = `ball filled bonus ${getBallColorClass(bonus)}${shouldAnimate ? " pop" : ""}`;
+          if (shouldAnimate) {
+            const delayMs =
+              animateRowIndex === null
+                ? rowIndex * 45 + PICK_COUNT * 28 + 30
+                : PICK_COUNT * 32 + 30;
+            bonusBall.style.setProperty("--delay", `${delayMs}ms`);
+          }
+          bonusBall.textContent = String(bonus).padStart(2, "0");
+          bonusBall.title = "보너스 번호";
+          bonusBall.setAttribute("aria-label", `보너스 번호 ${bonus}`);
+          bonusSlot.appendChild(bonusBall);
+          balls.appendChild(bonusSlot);
+
+          const statsWrap = document.createElement("div");
+          statsWrap.className = "row-stats-wrap";
+          const stats = document.createElement("span");
           stats.className = "row-stats";
           stats.textContent = getGameStats(nums);
+          const bonusCaption = document.createElement("span");
+          bonusCaption.className = "bonus-caption";
+          bonusCaption.textContent = `+ 보너스 ${String(bonus).padStart(2, "0")}`;
+          statsWrap.append(stats, bonusCaption);
 
-          wrap.append(balls, stats);
+          wrap.append(balls, statsWrap);
           row.append(labelEl, wrap, createRerollButton(rowIndex, true));
           gamesListEl.appendChild(row);
         });
@@ -1092,7 +1206,7 @@
         historyPanelEl.classList.add("visible");
         historyListEl.innerHTML = "";
 
-        history.forEach((entry, index) => {
+        history.forEach((entry) => {
           const item = document.createElement("div");
           item.className = "history-item";
 
@@ -1100,16 +1214,17 @@
           timeEl.className = "history-time";
           timeEl.textContent = formatShortTime(entry.time);
 
+          const first = entry.games[0];
           const previewEl = document.createElement("span");
           previewEl.className = "history-preview";
-          previewEl.textContent = `A: ${entry.games[0].map((n) => String(n).padStart(2, "0")).join(" ")} 외 4게임`;
+          previewEl.textContent = `A: ${first.numbers.map((n) => String(n).padStart(2, "0")).join(" ")} + ${String(first.bonus).padStart(2, "0")} 외 4게임`;
 
           const restoreBtn = document.createElement("button");
           restoreBtn.type = "button";
           restoreBtn.className = "history-restore";
           restoreBtn.textContent = "불러오기";
           restoreBtn.addEventListener("click", () => {
-            currentGames = entry.games.map((g) => [...g]);
+            currentGames = entry.games.map(cloneGame);
             currentTimestamp = entry.time;
             drawTimestampEl.textContent = formatTimestamp(entry.time);
             renderGames(currentGames, null);
@@ -1125,7 +1240,7 @@
       function pushCurrentToHistory(timestamp) {
         if (currentGames.length === 0) return;
         history.unshift({
-          games: currentGames.map((g) => [...g]),
+          games: currentGames.map(cloneGame),
           time: timestamp,
         });
         if (history.length > MAX_HISTORY) {
@@ -1157,12 +1272,12 @@
         const otherKeys = new Set(
           currentGames
             .filter((_, idx) => idx !== rowIndex)
-            .map((g) => g.join(","))
+            .map(getGameKey)
         );
         let nextGame;
         do {
           nextGame = generateSingleGame();
-        } while (otherKeys.has(nextGame.join(",")));
+        } while (otherKeys.has(getGameKey(nextGame)));
 
         currentGames[rowIndex] = nextGame;
         currentTimestamp = new Date();
@@ -1177,9 +1292,10 @@
       }
 
       function formatGamesForCopy() {
-        const lines = currentGames.map((nums, idx) => {
-          const formatted = nums.map((n) => String(n).padStart(2, "0")).join(", ");
-          return `${GAME_LABELS[idx]}: ${formatted}`;
+        const lines = currentGames.map((game, idx) => {
+          const formatted = game.numbers.map((n) => String(n).padStart(2, "0")).join(", ");
+          const bonusStr = String(game.bonus).padStart(2, "0");
+          return `${GAME_LABELS[idx]}: ${formatted} + 보너스 ${bonusStr}`;
         });
         return `[로또 6/45 추천 번호]\n${lines.join("\n")}`;
       }
