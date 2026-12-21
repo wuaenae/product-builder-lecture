@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="로또 6/45 조합 수학 공식, 판매액 배분과 기대값, 생일 번호 편향과 당첨금 분배 원리, 암호학적 난수(CSPRNG)와 모듈로 편향 제거, 당첨금 수령·세금 체크리스트까지 정리한 심화 가이드입니다."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://product-builder-lecture-evf.pages.dev/guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="로또 6/45 확률·조합·세금·수령 완벽 가이드 — Lotto Number Generator" />
+  <meta
+    property="og:description"
+    content="조합 수학 유도, 판매액 배분 구조, 인기 패턴의 당첨금 분할 효과, CSPRNG 추첨 원리, 당첨금 수령 절차를 한눈에 정리했습니다."
+  />
+  <title>로또 6/45 확률·조합·세금·수령 완벽 가이드 — Lotto Number Generator</title>
+  <meta name="google-adsense-account" content="ca-pub-8990308016287584" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8990308016287584"
+       crossorigin="anonymous"></script>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffd95c'/%3E%3Cstop offset='55%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23b98500'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='%232c2000'%3E6%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("lotto-theme");
+        const theme =
+          saved === "dark" || saved === "light"
+            ? saved
+            : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark" aria-hidden="true">6</span>
+        <span>Lotto Number Generator</span>
+      </a>
+
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="index.html">번호 생성기</a>
+        <a class="nav-link" href="index.html#calculator">세금 계산기</a>
+        <a class="nav-link" href="guide.html" aria-current="page">확률·통계 가이드</a>
+        <a class="nav-link" href="about.html">소개</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-switch"
+          id="themeToggle"
+          role="switch"
+          aria-checked="false"
+          aria-label="다크 모드로 전환"
+        >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" /><path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" /><path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
+          </span>
+          <span class="theme-label" id="themeLabel">라이트</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main" id="mainContent">
+    <article class="article-shell">
+      <nav class="breadcrumb" aria-label="현재 위치">
+        <a href="index.html">홈</a>
+        <span aria-hidden="true">/</span>
+        <span>확률·통계 가이드</span>
+      </nav>
+
+      <header class="article-header">
+        <h1>로또 6/45 확률·조합·세금·수령 완벽 가이드</h1>
+        <p class="article-lead">
+          로또 6/45가 수학적으로 어떻게 설계되어 있는지, 왜 특정 패턴을 피하면 공동 당첨을 줄일 수 있는지,
+          그리고 당첨 시 실제 수령 절차와 세금 기준은 어떻게 작동하는지 객관적 자료를 바탕으로 정리했습니다.
+        </p>
+        <span class="article-meta">최종 업데이트: 2026년 12월 · 읽는 시간 약 6분</span>
+      </header>
+
+      <nav class="toc-box" aria-label="문서 목차">
+        <span class="toc-title">목차</span>
+        <ol class="toc-list">
+          <li><a href="#combinatorics">조합 수학으로 직접 구하는 로또 6/45 확률</a></li>
+          <li><a href="#payout-structure">판매액 배분 구조와 기대값의 이해</a></li>
+          <li><a href="#shared-prize">인기 패턴·생일 번호가 1인당 당첨금에 미치는 영향</a></li>
+          <li><a href="#csprng">컴퓨터 난수의 원리: Math.random() vs CSPRNG와 편향 제거</a></li>
+          <li><a href="#claim-guide">당첨 확인부터 지급처·세금·보관 체크리스트</a></li>
+          <li><a href="#responsible-play">건전한 복권 이용을 위한 원칙</a></li>
+        </ol>
+      </nav>
+
+      <section class="surface-card" id="combinatorics">
+        <div class="section-heading">
+          <span class="section-kicker">01 · Combinatorics</span>
+          <h2>조합 수학으로 직접 구하는 로또 6/45 확률</h2>
+        </div>
+        <div class="prose">
+          <p>
+            로또 6/45는 1부터 45까지 적힌 공 45개 가운데 순서를 고려하지 않고 6개를 뽑는 게임입니다.
+            고등학교 수학의 조합 공식 <code>C(n, k)</code>를 적용하면 전체 가능한 티켓 조합의 개수를 정확하게 계산할 수 있습니다.
+          </p>
+          <div class="formula-block">
+            전체 조합 수 = C(45, 6) = (45 × 44 × 43 × 42 × 41 × 40) / (6 × 5 × 4 × 3 × 2 × 1) = 8,145,060
+          </div>
+          <p>
+            그렇다면 2등과 3등의 경우의 수는 어떻게 갈릴까요? 먼저 6개의 당첨번호 중 5개를 맞히는 방법은 <code>C(6, 5) = 6</code>가지입니다.
+            나머지 1개의 숫자는 당첨번호가 아닌 39개 숫자 가운데 하나여야 하는데, 이 39개 중 단 1개가 바로 <strong>보너스 번호</strong>입니다.
+          </p>
+          <ul>
+            <li><strong>2등 (5개 + 보너스 일치)</strong>: <code>C(6, 5) × C(1, 1) = 6가지</code> → 확률 <code>6 / 8,145,060 = 1 / 1,357,510</code></li>
+            <li><strong>3등 (5개 일치, 보너스 불일치)</strong>: <code>C(6, 5) × C(38, 1) = 228가지</code> → 확률 <code>228 / 8,145,060 ≈ 1 / 35,724</code></li>
+            <li><strong>4등 (4개 일치)</strong>: <code>C(6, 4) × C(39, 2) = 15 × 741 = 11,115가지</code> → 확률 약 <code>1 / 733</code></li>
+            <li><strong>5등 (3개 일치)</strong>: <code>C(6, 3) × C(39, 3) = 20 × 9,139 = 182,780가지</code> → 확률 약 <code>1 / 44.56</code></li>
+          </ul>
+          <p>
+            5게임을 서로 다른 조합으로 구매하면 1등에 당첨될 확률은 정확히 5배인 <code>5 / 8,145,060 (약 1 / 1,629,012)</code>가 됩니다.
+            반면 5게임 중 적어도 한 게임 이상 5등 이상에 당첨될 확률은 여사건으로 계산하면
+            <code>1 - (1 - 0.02383)⁵ ≈ 11.36%</code> 수준입니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="surface-card" id="payout-structure">
+        <div class="section-heading">
+          <span class="section-kicker">02 · Expected Value</span>
+          <h2>판매액 배분 구조와 기대값의 이해</h2>
+        </div>
+        <div class="prose">
+          <p>
+            대한민국 복권 및 복권기금법에 따라 로또 6/45 총 판매액의 <strong>50%는 당첨금</strong>으로 배분되고,
+            약 <strong>42%는 복권기금</strong>으로 조성되어 저소득층 주거 안정, 장학사업, 문화예술 진흥 등 공익사업에 쓰입니다.
+            나머지 약 8%는 판매점 수수료와 위탁 운영비 등에 사용됩니다.
+          </p>
+          <p>
+            이 구조 때문에 로또 1게임(1,000원)의 세전 이론 기대값은 <strong>500원</strong>이며,
+            고액 당첨금에 부과되는 기타소득세(22%~33%)까지 반영하면 세후 기대값은 500원보다 낮아집니다.
+            따라서 로또는 자산 증식 수단이 아니라 <strong>공익 기금에 참여하며 소액으로 기대감을 즐기는 여가 활동</strong>으로 접근하는 것이 합리적입니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="surface-card" id="shared-prize">
+        <div class="section-heading">
+          <span class="section-kicker">03 · Prize Splitting</span>
+          <h2>인기 패턴·생일 번호가 1인당 당첨금에 미치는 영향</h2>
+        </div>
+        <div class="prose">
+          <p>
+            수학적으로 어떤 6개 숫자를 고르든 당첨 확률은 8,145,060분의 1로 완전히 같습니다.
+            그럼에도 통계학자들이 "완전 무작위 선택"을 권장하는 이유는 <strong>1~3등 당첨금이 동률 당첨자 수로 나뉘기 때문</strong>입니다.
+          </p>
+          <p>
+            수동으로 번호를 고를 때 사람은 무의식적으로 편향된 선택을 하는 경향이 있습니다. 대표적으로 다음과 같은 패턴은
+            매 회차 수천~수만 명이 중복 선택하는 것으로 알려져 있습니다.
+          </p>
+          <ul>
+            <li><strong>날짜(생일·기념일) 기반 조합</strong>: 1~12(월)와 1~31(일)에 숫자가 몰리고 32~45가 상대적으로 덜 선택됩니다.</li>
+            <li><strong>등차수열·연속 번호</strong>: <code>1, 2, 3, 4, 5, 6</code>이나 <code>7, 14, 21, 28, 35, 42</code> 같은 규칙적 배열.</li>
+            <li><strong>용지 위 도형 패턴</strong>: 가로·세로 한 줄, 대각선, 하트·십자 모양 등 마킹 용지 모양에 맞춘 번호.</li>
+            <li><strong>직전 회차 당첨번호 그대로 재구매</strong>: 의외로 많은 구매자가 지난주 1등 번호를 그대로 적습니다.</li>
+          </ul>
+          <div class="callout-box">
+            <strong>핵심 요약:</strong> 편향 없는 무작위 난수는 당첨 확률 자체를 높여주지는 않지만,
+            사람들이 몰리는 번호군을 자연스럽게 피함으로써 만약 당첨되었을 때 <strong>공동 당첨자 수를 줄이는 데 도움</strong>이 됩니다.
+          </div>
+        </div>
+      </section>
+
+      <section class="surface-card" id="csprng">
+        <div class="section-heading">
+          <span class="section-kicker">04 · Randomness Engineering</span>
+          <h2>컴퓨터 난수의 원리: Math.random() vs CSPRNG와 편향 제거</h2>
+        </div>
+        <div class="prose">
+          <p>
+            컴퓨터는 결정론적 기계이기 때문에 별도 장치 없이는 진짜 무작위 숫자를 만들지 못합니다.
+            자바스크립트의 기본 함수 <code>Math.random()</code>은 xorshift128+ 같은 빠른 의사난수 알고리즘을 사용해
+            게임 애니메이션이나 UI 배치에는 적합하지만, 내부 상태가 예측 가능하고 암호학적 균등성을 보장하지 않습니다.
+          </p>
+          <p>
+            반면 최신 브라우저가 제공하는 <strong>Web Crypto API(<code>crypto.getRandomValues</code>)</strong>는
+            운영체제 커널의 암호학적 난수 풀(OS CSPRNG)에서 직접 무작위 바이트를 가져옵니다.
+            여기에 <strong>기각 샘플링(Rejection Sampling)</strong>을 결합해 32비트 정수 범위(0 ~ 4,294,967,295)를
+            선택 가능한 공의 개수로 나눌 때 남는 자투리 값을 버려야 비로소 모든 번호가 정확히 동일한 확률을 갖게 됩니다.
+          </p>
+          <p>
+            <a href="index.html#generator">Lotto Number Generator</a>는 이 방식과 Fisher–Yates 부분 셔플을 결합해
+            서버 통신 없이도 브라우저 내부에서 공정하고 빠른 5게임 무작위 추첨을 구현했습니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="surface-card" id="claim-guide">
+        <div class="section-heading">
+          <span class="section-kicker">05 · Claiming &amp; Tax</span>
+          <h2>당첨 확인부터 지급처·세금·보관 체크리스트</h2>
+        </div>
+        <div class="prose">
+          <p>
+            복권에 당첨되었을 때는 등수와 구매 경로(오프라인 판매점 vs 온라인 동행복권)에 따라 수령 장소와 준비물이 다릅니다.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>지급 장소 (오프라인 구매 기준)</th>
+                  <th>세금 적용</th>
+                  <th>준비물</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1등</td>
+                  <td>NH농협은행 본점 (서울 중구)</td>
+                  <td>3억 이하 22% / 초과분 33%</td>
+                  <td>당첨복권 원본, 신분증</td>
+                </tr>
+                <tr>
+                  <td>2등 · 3등</td>
+                  <td>전국 NH농협은행 지점 (지역농·축협 제외)</td>
+                  <td>200만 원 초과 시 22% (이하 비과세)</td>
+                  <td>당첨복권 원본, 신분증</td>
+                </tr>
+                <tr>
+                  <td>4등 · 5등</td>
+                  <td>전국 로또 판매점 및 농협은행 지점</td>
+                  <td>비과세 (0%)</td>
+                  <td>당첨복권 원본</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>꼭 기억해야 할 실무 주의사항</h3>
+          <ul>
+            <li><strong>복권 원본 서명 및 보관</strong>: 당첨복권 뒷면 서명란에 본인 이름과 연락처를 미리 적어두고, 구겨지거나 열에 훼손되지 않도록 보관하세요.</li>
+            <li><strong>지급 기한 1년</strong>: 당첨금 지급 개시일로부터 1년(휴일인 경우 익영업일) 이내에 수령하지 않으면 소멸시효가 완성됩니다.</li>
+            <li><strong>200만 원 경계선 주의</strong>: 건별 당첨금이 200만 원 이하이면 비과세이지만, 200만 원을 단 1원이라도 초과하면 200만 원 공제 없이 1게임 구매비 1,000원만 제외한 전액에 22%가 과세됩니다. 정확한 금액은 <a href="index.html#calculator">세금 계산기</a>에서 바로 확인할 수 있습니다.</li>
+            <li><strong>분리과세 종결</strong>: 복권 당첨금은 지급 시 원천징수로 세금 납부가 끝나므로 다음 해 종합소득세 신고에 합산하지 않습니다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="surface-card" id="responsible-play">
+        <div class="section-heading">
+          <span class="section-kicker">06 · Responsible Play</span>
+          <h2>건전한 복권 이용을 위한 원칙</h2>
+        </div>
+        <div class="prose">
+          <p>
+            복권은 소액으로 주간 기대감을 나누는 건전한 오락이어야 합니다.
+            매주 정해둔 여가 예산(예: 5,000원~10,000원 이내)을 넘기지 않고, 손실을 만회하기 위해 무리하게 구매 금액을 늘리지 않는 습관이 중요합니다.
+          </p>
+          <p>
+            대한민국 법령상 <strong>만 19세 미만 청소년은 복권을 구매하거나 당첨금을 수령할 수 없습니다.</strong>
+            복권이나 도박으로 인해 일상생활에 어려움을 겪고 있다면 한국도박문제예방치유원 헬프라인(국번 없이 <strong>1336</strong>, 24시간 무료 상담)에서 전문적인 도움을 받을 수 있습니다.
+          </p>
+        </div>
+
+        <div class="guide-banner">
+          <div class="guide-banner-text">
+            <strong>직접 번호를 생성하고 세금을 계산해 보세요</strong>
+            <span>고정수·제외수 설정과 5게임 분포 분석까지 메인 도구에서 바로 이용할 수 있습니다.</span>
+          </div>
+          <a class="guide-banner-link" href="index.html">번호 생성기로 이동</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <strong>Lotto Number Generator</strong>
+          <p>
+            본 사이트는 동행복권과 제휴하지 않은 독립적인 무료 유틸리티 및 정보 안내 페이지입니다.
+            모든 번호는 암호학적 난수로 무작위 추첨되며 당첨을 보장하지 않습니다.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="푸터 메뉴">
+          <a href="index.html">번호 생성기</a>
+          <a href="guide.html">확률·통계 가이드</a>
+          <a href="about.html">사이트 소개</a>
+          <a href="privacy.html">개인정보처리방침</a>
+          <a href="terms.html">이용약관</a>
+          <a href="contact.html">문의하기</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Lotto Number Generator. All rights reserved.</span>
+        <span>도박문제 상담전화 1336 (한국도박문제예방치유원)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="theme.js"></script>
+</body>
+</html>

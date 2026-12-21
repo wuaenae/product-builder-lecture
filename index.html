@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="버튼 한 번으로 로또 6/45 번호 6개와 보너스 번호 1개를 5게임(A~E) 무작위로 추천해주는 웹 프로그램입니다."
+    content="암호학적 난수(CSPRNG)로 로또 6/45 본번호 6개와 보너스 번호 1개를 5게임 추천하고, 고정수·제외수 필터, 조합 분포 분석, 당첨금 실수령액 세금 계산기와 확률 가이드를 제공하는 무료 웹 도구입니다."
   />
-  <title>Lotto Number Generator</title>
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://product-builder-lecture-evf.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="Lotto Number Generator — 로또 6/45 번호 생성기 · 세금 계산기 · 확률 가이드" />
+  <meta
+    property="og:description"
+    content="편향 없는 암호학적 난수로 로또 6/45 5게임을 추천하고 고정수·제외수 설정, 구간 분포 분석, 당첨금 실수령액 계산을 한 번에 확인하세요."
+  />
+  <meta property="og:url" content="https://product-builder-lecture-evf.pages.dev/" />
+  <title>Lotto Number Generator — 로또 6/45 번호 생성기 · 세금 계산기 · 확률 가이드</title>
   <meta name="google-adsense-account" content="ca-pub-8990308016287584" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8990308016287584"
        crossorigin="anonymous"></script>
@@ -43,1604 +53,511 @@
       }
     })();
   </script>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg-paper: #f3f1ec;
-      --bg-paper-deep: #e8e4dc;
-      --bg-glow-1: rgba(255, 255, 255, 0.72);
-      --bg-glow-2: rgba(214, 206, 192, 0.45);
-      --surface-ticket: #ffffff;
-      --surface-ticket-top: #fcfbf9;
-      --surface-muted: #f8f7f3;
-      --surface-history: rgba(255, 255, 255, 0.7);
-      --surface-control: #ffffff;
-      --surface-control-hover: #faf9f6;
-      --ink-primary: #16181d;
-      --ink-secondary: #565c67;
-      --ink-muted: #8a909b;
-      --line-soft: #e6e2d9;
-      --line-dashed: #d3cec2;
-      --line-strong: #b7b1a4;
-      --ticket-ring: rgba(22, 24, 29, 0.06);
-      --notch-shadow: rgba(22, 24, 29, 0.08);
-      --placeholder-ink: #c2bdb2;
-      --placeholder-border: #dcd7cb;
-      --bonus-gap: #ffffff;
-      --bonus-ring: #d3cec2;
-      --accent-dark: #16181d;
-      --accent-dark-hover: #282c34;
-      --accent-dark-ink: #ffffff;
-      --accent-success: #15803d;
-      --copied-border: #86efac;
-      --copied-bg: #f0fdf4;
-      --btn-primary-shadow: rgba(22, 24, 29, 0.18);
-      --btn-primary-shadow-hover: rgba(22, 24, 29, 0.22);
-      --toast-bg: #16181d;
-      --toast-ink: #ffffff;
-      --switch-track: #e2dfd7;
-      --switch-track-border: #d0cabd;
-      --switch-thumb: #ffffff;
-      --switch-thumb-shadow: 0 1px 3px rgba(22, 24, 29, 0.2);
-
-      /* 동행복권 로또 6/45 공 색상 */
-      --ball-yellow-top: #ffd95c;
-      --ball-yellow-main: #eab308;
-      --ball-yellow-bottom: #b98500;
-
-      --ball-blue-top: #74b2ff;
-      --ball-blue-main: #3b82f6;
-      --ball-blue-bottom: #1d4ed8;
-
-      --ball-red-top: #ff8a8a;
-      --ball-red-main: #ef4444;
-      --ball-red-bottom: #b91c1c;
-
-      --ball-gray-top: #a8b1bf;
-      --ball-gray-main: #64748b;
-      --ball-gray-bottom: #334155;
-
-      --ball-green-top: #6ee7a0;
-      --ball-green-main: #22c55e;
-      --ball-green-bottom: #15803d;
-
-      --shadow-ticket:
-        0 1px 2px rgba(22, 24, 29, 0.04),
-        0 10px 28px -8px rgba(22, 24, 29, 0.1),
-        0 24px 48px -18px rgba(22, 24, 29, 0.08);
-      --shadow-ball:
-        0 4px 10px -2px rgba(22, 24, 29, 0.22),
-        0 1px 2px rgba(22, 24, 29, 0.14);
-      --radius-ticket: 20px;
-      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    [data-theme="dark"] {
-      color-scheme: dark;
-      --bg-paper: #111215;
-      --bg-paper-deep: #0b0c0e;
-      --bg-glow-1: rgba(255, 255, 255, 0.045);
-      --bg-glow-2: rgba(0, 0, 0, 0.45);
-      --surface-ticket: #1b1d22;
-      --surface-ticket-top: #202329;
-      --surface-muted: #16181c;
-      --surface-history: rgba(27, 29, 34, 0.88);
-      --surface-control: #23262d;
-      --surface-control-hover: #2c303a;
-      --ink-primary: #f2f0ea;
-      --ink-secondary: #adb3bd;
-      --ink-muted: #7f8693;
-      --line-soft: #2a2e37;
-      --line-dashed: #3b404c;
-      --line-strong: #565d6c;
-      --ticket-ring: rgba(255, 255, 255, 0.075);
-      --notch-shadow: rgba(0, 0, 0, 0.55);
-      --placeholder-ink: #5f6673;
-      --placeholder-border: #363b46;
-      --bonus-gap: #1b1d22;
-      --bonus-ring: #525866;
-      --accent-dark: #f2f0ea;
-      --accent-dark-hover: #ffffff;
-      --accent-dark-ink: #14161a;
-      --accent-success: #4ade80;
-      --copied-border: #166534;
-      --copied-bg: rgba(34, 197, 94, 0.14);
-      --btn-primary-shadow: rgba(0, 0, 0, 0.32);
-      --btn-primary-shadow-hover: rgba(0, 0, 0, 0.45);
-      --toast-bg: #f2f0ea;
-      --toast-ink: #14161a;
-      --switch-track: #2a2e37;
-      --switch-track-border: #3f4552;
-      --switch-thumb: #f2f0ea;
-      --switch-thumb-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-      --shadow-ticket:
-        0 1px 2px rgba(0, 0, 0, 0.3),
-        0 14px 36px -10px rgba(0, 0, 0, 0.55),
-        0 28px 56px -20px rgba(0, 0, 0, 0.45);
-      --shadow-ball:
-        0 5px 12px -2px rgba(0, 0, 0, 0.45),
-        0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      min-height: 100svh;
-      font-family: var(--font-sans);
-      color: var(--ink-primary);
-      background-color: var(--bg-paper);
-      background-image:
-        radial-gradient(ellipse at 20% 0%, var(--bg-glow-1), transparent 55%),
-        radial-gradient(ellipse at 85% 100%, var(--bg-glow-2), transparent 55%),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px 40px;
-      line-height: 1.5;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 590px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* Top utility bar & theme toggle switch */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 0 2px;
-    }
-
-    .theme-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--switch-track-border);
-      background: var(--surface-control);
-      color: var(--ink-secondary);
-      padding: 5px 10px 5px 6px;
-      border-radius: 999px;
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      transition:
-        background-color 0.22s ease,
-        border-color 0.22s ease,
-        color 0.22s ease,
-        transform 0.14s ease;
-    }
-
-    .theme-switch:hover {
-      background: var(--surface-control-hover);
-      border-color: var(--line-strong);
-      color: var(--ink-primary);
-    }
-
-    .theme-switch:active {
-      transform: scale(0.97);
-    }
-
-    .switch-track {
-      position: relative;
-      width: 42px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--switch-track);
-      border: 1px solid var(--switch-track-border);
-      display: inline-flex;
-      align-items: center;
-      transition: background-color 0.22s ease, border-color 0.22s ease;
-    }
-
-    .switch-thumb {
-      position: absolute;
-      top: 1px;
-      left: 1px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--switch-thumb);
-      color: var(--ink-primary);
-      box-shadow: var(--switch-thumb-shadow);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transform: translateX(0);
-      transition:
-        transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.22s ease,
-        color 0.22s ease;
-    }
-
-    [data-theme="dark"] .switch-thumb {
-      transform: translateX(20px);
-      color: #14161a;
-    }
-
-    .switch-thumb svg {
-      width: 11px;
-      height: 11px;
-    }
-
-    .icon-moon {
-      display: none;
-    }
-
-    [data-theme="dark"] .icon-sun {
-      display: none;
-    }
-
-    [data-theme="dark"] .icon-moon {
-      display: block;
-    }
-
-    .theme-label {
-      min-width: 34px;
-      text-align: left;
-      user-select: none;
-    }
-
-    /* Header */
-    .page-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 0 8px;
-    }
-
-    .page-header h1 {
-      font-size: clamp(1.65rem, 4.5vw, 2.15rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.18;
-      color: var(--ink-primary);
-    }
-
-    .page-header p {
-      font-size: 0.95rem;
-      color: var(--ink-secondary);
-      letter-spacing: -0.01em;
-    }
-
-    /* Primary Ticket Surface */
-    .ticket {
-      position: relative;
-      background: var(--surface-ticket);
-      border-radius: var(--radius-ticket);
-      box-shadow: var(--shadow-ticket);
-      overflow: hidden;
-    }
-
-    .ticket::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: var(--radius-ticket);
-      box-shadow: inset 0 0 0 1px var(--ticket-ring);
-      pointer-events: none;
-    }
-
-    .ticket-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 24px 14px;
-      background: linear-gradient(180deg, var(--surface-ticket-top) 0%, var(--surface-ticket) 100%);
-      transition: background 0.25s ease;
-    }
-
-    .ticket-brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .ticket-title {
-      font-size: 0.875rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink-primary);
-    }
-
-    .ticket-subtitle {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ticket-meta-right {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Perforated divider with side notches */
-    .perforation {
-      position: relative;
-      height: 1px;
-      border-top: 1.5px dashed var(--line-dashed);
-      margin: 0 20px;
-    }
-
-    .perforation::before,
-    .perforation::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background-color: var(--bg-paper);
-      transform: translateY(-50%);
-      box-shadow: inset 0 1px 2px var(--notch-shadow);
-      transition: background-color 0.25s ease;
-    }
-
-    .perforation::before {
-      left: -29px;
-    }
-
-    .perforation::after {
-      right: -29px;
-    }
-
-    /* Game Rows */
-    .games-list {
-      padding: 12px 24px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .game-row {
-      display: grid;
-      grid-template-columns: 32px 1fr auto;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--line-soft);
-      transition: background-color 0.18s ease;
-    }
-
-    .game-row:last-child {
-      border-bottom: none;
-    }
-
-    .game-label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      user-select: none;
-    }
-
-    .game-letter {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      line-height: 1;
-    }
-
-    .game-mode {
-      font-size: 0.625rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      letter-spacing: -0.02em;
-    }
-
-    .balls-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .balls {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: nowrap;
-    }
-
-    .bonus-sep {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      line-height: 1;
-      padding: 0 2px;
-      user-select: none;
-      flex: 0 0 auto;
-    }
-
-    .bonus-slot {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      flex: 0 0 auto;
-    }
-
-    .ball.bonus.filled {
-      box-shadow:
-        0 0 0 2px var(--bonus-gap),
-        0 0 0 3.5px var(--bonus-ring),
-        var(--shadow-ball),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.16),
-        inset 0 2px 4px rgba(255, 255, 255, 0.35);
-    }
-
-    .row-stats-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-left: 2px;
-    }
-
-    .bonus-caption {
-      position: absolute;
-      top: calc(100% + 5px);
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      line-height: 1.5;
-      pointer-events: none;
-    }
-
-    .ball {
-      position: relative;
-      width: 44px;
-      height: 44px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-      user-select: none;
-    }
-
-    .ball.placeholder {
-      background: var(--surface-muted);
-      color: var(--placeholder-ink);
-      border: 1.5px dashed var(--placeholder-border);
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .ball.filled {
-      color: #ffffff;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
-      box-shadow:
-        var(--shadow-ball),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.16),
-        inset 0 2px 4px rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .ball.filled::after {
-      content: "";
-      position: absolute;
-      top: 5px;
-      left: 9px;
-      width: 14px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.65), transparent 72%);
-      transform: rotate(-28deg);
-      pointer-events: none;
-    }
-
-    .ball.filled:hover {
-      transform: translateY(-3px) scale(1.06);
-    }
-
-    .ball.yellow {
-      background: radial-gradient(circle at 32% 28%, var(--ball-yellow-top), var(--ball-yellow-main) 54%, var(--ball-yellow-bottom) 100%);
-      color: #2c2000;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-
-    .ball.blue {
-      background: radial-gradient(circle at 32% 28%, var(--ball-blue-top), var(--ball-blue-main) 54%, var(--ball-blue-bottom) 100%);
-    }
-
-    .ball.red {
-      background: radial-gradient(circle at 32% 28%, var(--ball-red-top), var(--ball-red-main) 54%, var(--ball-red-bottom) 100%);
-    }
-
-    .ball.gray {
-      background: radial-gradient(circle at 32% 28%, var(--ball-gray-top), var(--ball-gray-main) 54%, var(--ball-gray-bottom) 100%);
-    }
-
-    .ball.green {
-      background: radial-gradient(circle at 32% 28%, var(--ball-green-top), var(--ball-green-main) 54%, var(--ball-green-bottom) 100%);
-    }
-
-    .ball.pop {
-      animation: ballPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-      animation-delay: var(--delay, 0ms);
-    }
-
-    @keyframes ballPop {
-      0% {
-        opacity: 0;
-        transform: translateY(8px) scale(0.55) rotate(-18deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1) rotate(0deg);
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Lotto Number Generator",
+      "url": "https://product-builder-lecture-evf.pages.dev/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "inLanguage": "ko",
+      "description": "암호학적 난수(Web Crypto API)로 로또 6/45 5게임 번호를 무작위 생성하고, 고정수·제외수 설정 및 당첨금 실수령액 계산 기능을 제공하는 무료 웹 도구입니다.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
       }
     }
-
-    .row-stats {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-      min-height: 1em;
-      padding-left: 2px;
-    }
-
-    .reroll-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition:
-        color 0.16s ease,
-        background-color 0.16s ease,
-        border-color 0.16s ease,
-        transform 0.2s ease;
-    }
-
-    .reroll-btn:hover:not(:disabled) {
-      color: var(--ink-primary);
-      background-color: var(--surface-muted);
-      border-color: var(--line-soft);
-    }
-
-    .reroll-btn:active:not(:disabled) {
-      transform: scale(0.92);
-    }
-
-    .reroll-btn:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    .reroll-btn svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .reroll-btn.spinning svg {
-      animation: spinOnce 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes spinOnce {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .page-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Ticket Footer Controls */
-    .ticket-footer {
-      padding: 18px 24px 22px;
-      background: var(--surface-muted);
-      border-top: 1px solid var(--line-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .summary-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8125rem;
-      color: var(--ink-secondary);
-    }
-
-    .summary-bar strong {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--ink-primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .actions {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      height: 50px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent-dark);
-      color: var(--accent-dark-ink);
-      font-family: var(--font-sans);
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px var(--btn-primary-shadow);
-      transition:
-        background-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.14s ease,
-        box-shadow 0.16s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dark-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px var(--btn-primary-shadow-hover);
-    }
-
-    .btn-primary:active {
-      transform: translateY(1px) scale(0.99);
-      box-shadow: 0 2px 6px var(--btn-primary-shadow);
-    }
-
-    .btn-primary svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .btn-secondary {
-      height: 50px;
-      padding: 0 18px;
-      border: 1px solid var(--line-dashed);
-      border-radius: 12px;
-      background: var(--surface-control);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.9rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition:
-        background-color 0.16s ease,
-        border-color 0.16s ease,
-        color 0.16s ease,
-        transform 0.14s ease;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-control-hover);
-      border-color: var(--line-strong);
-    }
-
-    .btn-secondary:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary.copied {
-      color: var(--accent-success);
-      border-color: var(--copied-border);
-      background: var(--copied-bg);
-    }
-
-    .btn-secondary svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    button:focus-visible {
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
-
-    /* Legend & Disclaimer */
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px 14px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-secondary);
-      padding: 0 6px;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .legend-dot.yellow { background: var(--ball-yellow-main); }
-    .legend-dot.blue { background: var(--ball-blue-main); }
-    .legend-dot.red { background: var(--ball-red-main); }
-    .legend-dot.gray { background: var(--ball-gray-main); }
-    .legend-dot.green { background: var(--ball-green-main); }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      letter-spacing: -0.01em;
-    }
-
-    .shortcut-hint {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-
-    kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--ink-secondary);
-      background: var(--surface-control);
-      border: 1px solid var(--line-dashed);
-      border-radius: 5px;
-      box-shadow: 0 1px 0 var(--line-soft);
-    }
-
-    /* History Section (appears after 2nd generation) */
-    .history-panel {
-      background: var(--surface-history);
-      border: 1px solid var(--line-soft);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .history-panel.visible {
-      display: flex;
-    }
-
-    .history-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .history-head h2 {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      letter-spacing: -0.01em;
-    }
-
-    .history-clear {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--font-sans);
-      font-size: 0.75rem;
-      cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 4px;
-    }
-
-    .history-clear:hover {
-      color: var(--ink-primary);
-      text-decoration: underline;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--line-soft);
-    }
-
-    .history-item:first-child {
-      padding-top: 0;
-      border-top: none;
-    }
-
-    .history-time {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .history-preview {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    .history-restore {
-      border: 1px solid var(--line-soft);
-      background: var(--surface-control);
-      color: var(--ink-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .history-restore:hover {
-      background: var(--accent-dark);
-      border-color: var(--accent-dark);
-      color: var(--accent-dark-ink);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--toast-bg);
-      color: var(--toast-ink);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 50;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 500px) {
-      body {
-        padding: 20px 12px 32px;
-      }
-
-      .ticket-top {
-        padding: 16px 16px 12px;
-      }
-
-      .perforation {
-        margin: 0 14px;
-      }
-
-      .perforation::before {
-        left: -23px;
-      }
-
-      .perforation::after {
-        right: -23px;
-      }
-
-      .games-list {
-        padding: 8px 12px;
-      }
-
-      .game-row {
-        grid-template-columns: 22px 1fr 26px;
-        gap: 6px;
-        padding: 11px 0;
-      }
-
-      .balls {
-        gap: 4px;
-      }
-
-      .bonus-sep {
-        font-size: 0.85rem;
-        padding: 0 1px;
-      }
-
-      .ball {
-        width: clamp(27px, 8.2vw, 38px);
-        height: clamp(27px, 8.2vw, 38px);
-        font-size: clamp(0.75rem, 2.35vw, 0.94rem);
-      }
-
-      .ball.filled::after {
-        top: 3px;
-        left: 6px;
-        width: 9px;
-        height: 5px;
-      }
-
-      .row-stats,
-      .bonus-caption {
-        font-size: 0.62rem;
-      }
-
-      .reroll-btn {
-        width: 26px;
-        height: 26px;
-      }
-
-      .ticket-footer {
-        padding: 16px 14px 18px;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .btn-secondary {
-        width: 100%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-delay: 0ms !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+  </script>
 </head>
 <body>
-  <main class="app">
-    <div class="top-bar">
-      <button
-        type="button"
-        class="theme-switch"
-        id="themeToggle"
-        role="switch"
-        aria-checked="false"
-        aria-label="다크 모드로 전환"
-      >
-        <span class="switch-track" aria-hidden="true">
-          <span class="switch-thumb">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
+  <a class="skip-link" href="#mainContent">본문으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark" aria-hidden="true">6</span>
+        <span>Lotto Number Generator</span>
+      </a>
+
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="index.html" aria-current="page">번호 생성기</a>
+        <a class="nav-link" href="#calculator">세금 계산기</a>
+        <a class="nav-link" href="guide.html">확률·통계 가이드</a>
+        <a class="nav-link" href="about.html">소개</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-switch"
+          id="themeToggle"
+          role="switch"
+          aria-checked="false"
+          aria-label="다크 모드로 전환"
+        >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
           </span>
-        </span>
-        <span class="theme-label" id="themeLabel">라이트</span>
-      </button>
+          <span class="theme-label" id="themeLabel">라이트</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <header class="page-header">
-      <h1>Lotto Number Generator</h1>
-      <p>버튼을 누르면 1~45 중 중복 없는 6개 번호와 보너스 번호 1개를 5게임 추천합니다.</p>
-    </header>
-
-    <section class="ticket" aria-label="로또 5게임 추천 결과">
-      <div class="ticket-top">
-        <div class="ticket-brand">
-          <span class="ticket-title">자동 추천 용지</span>
-          <span class="ticket-subtitle" id="drawTimestamp">발행 대기 중</span>
-        </div>
-        <div class="ticket-meta-right" id="drawCount">0회 추천</div>
+  <main class="page-main" id="mainContent">
+    <!-- Primary Utility: Lotto Ticket Generator -->
+    <section class="hero-stack" id="generator" aria-label="로또 6/45 번호 생성기">
+      <div class="page-header">
+        <h1>Lotto Number Generator</h1>
+        <p>브라우저 암호학적 난수(CSPRNG)로 1~45 중 중복 없는 본번호 6개와 보너스 번호 1개를 5게임 추천합니다.</p>
       </div>
 
-      <div class="perforation" aria-hidden="true"></div>
-
-      <div class="games-list" id="gamesList" aria-live="polite" aria-atomic="false"></div>
-
-      <div class="ticket-footer">
-        <div class="summary-bar">
-          <span>총 <strong>5게임</strong> (본번호 6개 + 보너스 1개)</span>
-          <span>예상 금액 <strong>5,000원</strong></span>
+      <section class="ticket" aria-label="로또 5게임 추천 결과">
+        <div class="ticket-top">
+          <div class="ticket-brand">
+            <span class="ticket-title">자동 추천 용지</span>
+            <span class="ticket-subtitle" id="drawTimestamp">발행 대기 중</span>
+          </div>
+          <div class="ticket-meta-right" id="drawCount">0회 추천</div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn-primary" id="generateBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
-            <span id="generateBtnLabel">번호 5게임 추천받기</span>
-          </button>
-          <button type="button" class="btn-secondary" id="copyBtn" disabled aria-label="추천 번호 전체 복사">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span id="copyBtnLabel">전체 복사</span>
-          </button>
+
+        <div class="perforation" aria-hidden="true"></div>
+
+        <div class="games-list" id="gamesList" aria-live="polite" aria-atomic="false"></div>
+
+        <div class="ticket-footer">
+          <div class="summary-bar">
+            <span>총 <strong>5게임</strong> (본번호 6개 + 보너스 1개)</span>
+            <span>예상 구매액 <strong>5,000원</strong></span>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="generateBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span id="generateBtnLabel">번호 5게임 추천받기</span>
+            </button>
+            <button type="button" class="btn-secondary" id="copyBtn" disabled aria-label="추천 번호 전체 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copyBtnLabel">전체 복사</span>
+            </button>
+          </div>
+
+          <details class="filter-drawer" id="filterDrawer">
+            <summary class="filter-summary">
+              <span>맞춤 조건 설정 (고정수 · 제외수)</span>
+              <span class="filter-summary-right">
+                <span id="filterStatus">기본 완전 무작위</span>
+                <svg class="filter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </span>
+            </summary>
+            <div class="filter-body">
+              <div class="filter-toolbar">
+                <div class="mode-tabs" role="tablist" aria-label="번호 필터 모드">
+                  <button type="button" class="mode-tab active" data-mode="include" role="tab" aria-selected="true">고정수 선택 (최대 5)</button>
+                  <button type="button" class="mode-tab" data-mode="exclude" role="tab" aria-selected="false">제외수 선택 (최대 20)</button>
+                </div>
+                <button type="button" class="filter-reset-btn" id="filterResetBtn">초기화</button>
+              </div>
+              <p class="filter-hint">
+                고정수는 모든 게임의 본번호에 반드시 포함되며, 제외수는 본번호와 보너스 번호에서 제외됩니다.
+              </p>
+              <div class="number-grid" id="numberGrid" role="group" aria-label="1부터 45까지 번호 선택"></div>
+            </div>
+          </details>
         </div>
+      </section>
+
+      <section class="batch-analysis" id="batchAnalysis" aria-label="5게임 전체 조합 분석">
+        <div class="batch-head">
+          <h2>5게임 번호 구간 분포 (본번호 30개 기준)</h2>
+          <span class="batch-meta" id="batchMeta">평균 합계 — · 전체 홀 — : 짝 —</span>
+        </div>
+        <div class="dist-bars">
+          <div class="dist-col">
+            <div class="dist-label"><span>1–10</span><span id="distCountYellow">0개</span></div>
+            <div class="dist-track"><div class="dist-fill yellow" id="distBarYellow"></div></div>
+          </div>
+          <div class="dist-col">
+            <div class="dist-label"><span>11–20</span><span id="distCountBlue">0개</span></div>
+            <div class="dist-track"><div class="dist-fill blue" id="distBarBlue"></div></div>
+          </div>
+          <div class="dist-col">
+            <div class="dist-label"><span>21–30</span><span id="distCountRed">0개</span></div>
+            <div class="dist-track"><div class="dist-fill red" id="distBarRed"></div></div>
+          </div>
+          <div class="dist-col">
+            <div class="dist-label"><span>31–40</span><span id="distCountGray">0개</span></div>
+            <div class="dist-track"><div class="dist-fill gray" id="distBarGray"></div></div>
+          </div>
+          <div class="dist-col">
+            <div class="dist-label"><span>41–45</span><span id="distCountGreen">0개</span></div>
+            <div class="dist-track"><div class="dist-fill green" id="distBarGreen"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-panel" id="historyPanel" aria-label="이전 추천 기록">
+        <div class="history-head">
+          <h2>이전 추천 기록 (최근 5회)</h2>
+          <button type="button" class="history-clear" id="clearHistoryBtn">지우기</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <div class="tool-hints">
+        <div class="legend" aria-label="번호 구간별 색상 안내">
+          <span class="legend-item"><span class="legend-dot yellow"></span>1–10</span>
+          <span class="legend-item"><span class="legend-dot blue"></span>11–20</span>
+          <span class="legend-item"><span class="legend-dot red"></span>21–30</span>
+          <span class="legend-item"><span class="legend-dot gray"></span>31–40</span>
+          <span class="legend-item"><span class="legend-dot green"></span>41–45</span>
+        </div>
+        <p class="shortcut-hint">키보드 <kbd>Space</kbd> 로 5게임을 빠르게 다시 추천받을 수 있습니다.</p>
       </div>
     </section>
 
-    <section class="history-panel" id="historyPanel" aria-label="이전 추천 기록">
-      <div class="history-head">
-        <h2>이전 추천 기록</h2>
-        <button type="button" class="history-clear" id="clearHistoryBtn">지우기</button>
-      </div>
-      <div class="history-list" id="historyList"></div>
-    </section>
+    <!-- High-Value Utility & Original Knowledge Band -->
+    <div class="content-band">
+      <!-- Interactive Tax & Payout Calculator -->
+      <section class="surface-card" id="calculator" aria-labelledby="calcHeading">
+        <div class="section-heading">
+          <span class="section-kicker">Interactive Tool</span>
+          <h2 id="calcHeading">로또 당첨금 실수령액(세금) 계산기</h2>
+          <p>
+            현행 소득세법(건별 당첨금 200만 원 이하 비과세, 3억 원 이하 22%, 3억 원 초과분 33%)을 기준으로
+            예상 세금과 실수령액을 즉시 계산합니다.
+          </p>
+        </div>
 
-    <footer class="page-footer">
-      <div class="legend" aria-label="번호 구간별 색상 안내">
-        <span class="legend-item"><span class="legend-dot yellow"></span>1–10</span>
-        <span class="legend-item"><span class="legend-dot blue"></span>11–20</span>
-        <span class="legend-item"><span class="legend-dot red"></span>21–30</span>
-        <span class="legend-item"><span class="legend-dot gray"></span>31–40</span>
-        <span class="legend-item"><span class="legend-dot green"></span>41–45</span>
-      </div>
-      <p class="shortcut-hint">키보드 <kbd>Space</kbd> 로 빠르게 다시 추천받을 수 있습니다.</p>
-      <p class="disclaimer">모든 번호는 암호학적 난수로 무작위 추첨되며 당첨을 보장하지 않습니다.</p>
-    </footer>
+        <div class="calc-presets" role="group" aria-label="대표 당첨금 빠른 선택">
+          <button type="button" class="preset-btn active" data-amount="2000000000">1등 평균 20억</button>
+          <button type="button" class="preset-btn" data-amount="3000000000">1등 30억</button>
+          <button type="button" class="preset-btn" data-amount="50000000">2등 5,000만</button>
+          <button type="button" class="preset-btn" data-amount="1500000">3등 150만</button>
+          <button type="button" class="preset-btn" data-amount="50000">4등 5만</button>
+        </div>
+
+        <div class="calc-input-row">
+          <label class="calc-label" for="prizeAmountInput">당첨 금액 입력 (원)</label>
+          <div class="calc-field-wrap">
+            <input
+              type="text"
+              inputmode="numeric"
+              class="calc-input"
+              id="prizeAmountInput"
+              value="2,000,000,000"
+              aria-describedby="calcNote"
+            />
+            <span class="calc-unit">원</span>
+          </div>
+          <label class="calc-checkbox">
+            <input type="checkbox" id="deductTicketCost" checked />
+            <span>필요경비(로또 1게임 구매액 1,000원) 공제 반영</span>
+          </label>
+        </div>
+
+        <div class="calc-result-grid">
+          <div class="calc-net-box">
+            <span class="calc-net-label">예상 실수령액</span>
+            <strong class="calc-net-value" id="calcNetValue">1,373,000,330원</strong>
+            <span class="calc-net-kor" id="calcNetKor">약 13억 7,300만 원</span>
+            <span class="calc-badge" id="calcBracketBadge">3억 원 초과 구간 (22% + 초과분 33%)</span>
+          </div>
+
+          <dl class="calc-breakdown">
+            <div class="calc-row">
+              <dt>세전 당첨금</dt>
+              <dd id="calcGross">2,000,000,000원</dd>
+            </div>
+            <div class="calc-row">
+              <dt>소득세 (20% / 30%)</dt>
+              <dd id="calcIncomeTax">569,999,700원</dd>
+            </div>
+            <div class="calc-row">
+              <dt>지방소득세 (소득세의 10%)</dt>
+              <dd id="calcLocalTax">56,999,970원</dd>
+            </div>
+            <div class="calc-row">
+              <dt>총 원천징수 세액</dt>
+              <dd id="calcTotalTax">626,999,670원</dd>
+            </div>
+            <div class="calc-row">
+              <dt>실효 세율</dt>
+              <dd id="calcEffectiveRate">31.35%</dd>
+            </div>
+          </dl>
+        </div>
+
+        <p class="calc-note" id="calcNote">
+          * 복권 당첨금은 기타소득으로 분류되어 지급 시 원천징수로 납세가 종결(분리과세)됩니다. 200만 원은 공제 금액이 아니라 과세 여부 기준선(과세최저한)이므로, 200만 원을 초과하면 1게임 구매비 1,000원을 제외한 금액 전체에 세율이 적용됩니다.
+        </p>
+      </section>
+
+      <!-- Original Content 1: Cryptographic Randomness & Architecture -->
+      <article class="surface-card" aria-labelledby="rngHeading">
+        <div class="section-heading">
+          <span class="section-kicker">How It Works</span>
+          <h2 id="rngHeading">편향 없는 암호학적 난수 추첨 원리</h2>
+          <p>
+            단순히 숫자를 섞어 보여주는 것을 넘어, 모든 번호가 수학적으로 정확히 같은 확률을 갖도록 설계했습니다.
+          </p>
+        </div>
+
+        <div class="prose">
+          <p>
+            일반적인 웹 프로그램에서 자주 쓰이는 <code>Math.random()</code>은 시뮬레이션이나 UI 효과에는 충분하지만,
+            브라우저 엔진 내부의 의사난수 생성기(PRNG)에 의존합니다. 본 도구는 운영체제 수준의 엔트로피를 사용하는
+            <strong>Web Crypto API(<code>window.crypto.getRandomValues</code>)</strong>를 기반으로 32비트 부호 없는 정수를 생성합니다.
+          </p>
+          <p>
+            또한 임의의 32비트 정수를 45로 나눈 나머지(<code>value % 45</code>)를 그대로 쓰면
+            2<sup>32</sup>가 45로 나누어떨어지지 않아 아주 미세하게 앞쪽 번호가 더 자주 나오는
+            <strong>모듈로 편향(Modulo Bias)</strong>이 발생합니다. 이를 원천 차단하기 위해
+            나누어떨어지는 상한값을 초과하는 난수는 버리고 다시 추출하는 <strong>기각 샘플링(Rejection Sampling)</strong>을 적용했습니다.
+          </p>
+          <p>
+            번호 추첨은 1부터 45까지의 배열에서 중복 없이 7개(본번호 6개 + 보너스 1개)를 뽑는
+            <strong>Fisher–Yates 부분 셔플</strong>로 수행됩니다. 모든 연산은 방문자의 브라우저 안에서만 실행되며,
+            생성된 번호나 설정값은 외부 서버로 전송되지 않습니다.
+          </p>
+        </div>
+      </article>
+
+      <!-- Original Content 2: Official Odds & Prize Structure -->
+      <section class="surface-card" aria-labelledby="oddsHeading">
+        <div class="section-heading">
+          <span class="section-kicker">Probability Reference</span>
+          <h2 id="oddsHeading">로또 6/45 등수별 당첨 조건과 정확한 확률</h2>
+          <p>
+            1부터 45까지 45개 숫자 중 순서와 무관하게 6개를 고르는 전체 경우의 수는
+            <strong>8,145,060가지</strong>입니다.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>등수</th>
+                <th>당첨 기준</th>
+                <th>경우의 수</th>
+                <th>당첨 확률</th>
+                <th>당첨금 배분 기준</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1등</td>
+                <td>당첨번호 6개 일치</td>
+                <td class="num">1</td>
+                <td class="num">1 / 8,145,060 (0.000012%)</td>
+                <td>잔여 총당첨금의 75%</td>
+              </tr>
+              <tr>
+                <td>2등</td>
+                <td>당첨번호 5개 + 보너스 일치</td>
+                <td class="num">6</td>
+                <td class="num">1 / 1,357,510 (0.000074%)</td>
+                <td>잔여 총당첨금의 12.5%</td>
+              </tr>
+              <tr>
+                <td>3등</td>
+                <td>당첨번호 5개 일치</td>
+                <td class="num">228</td>
+                <td class="num">1 / 35,724 (0.0028%)</td>
+                <td>잔여 총당첨금의 12.5%</td>
+              </tr>
+              <tr>
+                <td>4등</td>
+                <td>당첨번호 4개 일치</td>
+                <td class="num">11,115</td>
+                <td class="num">1 / 733 (0.136%)</td>
+                <td>고정 50,000원</td>
+              </tr>
+              <tr>
+                <td>5등</td>
+                <td>당첨번호 3개 일치</td>
+                <td class="num">182,780</td>
+                <td class="num">1 / 45 (2.244%)</td>
+                <td>고정 5,000원</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box">
+          <strong>참고:</strong> 1등~3등의 "잔여 총당첨금"은 전체 로또 판매액의 50%인 총 당첨금에서 4등(5만 원)과 5등(5,000원) 고정 당첨금을 먼저 지급하고 남은 금액입니다. 1게임 구매 시 1~5등 중 어느 하나라도 당첨될 전체 확률은 약 <strong>2.38%(42게임 중 1게임)</strong>입니다.
+        </div>
+      </section>
+
+      <!-- Original Content 3: Statistical Myths & Practical Tips -->
+      <section class="surface-card" aria-labelledby="insightsHeading">
+        <div class="section-heading">
+          <span class="section-kicker">Smart Insights</span>
+          <h2 id="insightsHeading">번호 선택 전 알아두면 좋은 통계 상식</h2>
+          <p>
+            로또는 매 회차 독립적으로 추첨되는 확률 게임입니다. 잘못된 속설 대신 수학적 사실을 기준으로 이해해 보세요.
+          </p>
+        </div>
+
+        <div class="insight-grid">
+          <div class="insight-item">
+            <h3>1. 과거 회차는 다음 추첨에 영향을 주지 않습니다</h3>
+            <p>
+              추첨기와 공은 이전 회차 결과를 기억하지 못합니다. 지난주에 나온 번호든 10주 동안 안 나온 번호든
+              다음 회차에 뽑힐 확률은 똑같이 45분의 1입니다. 이를 혼동하는 심리를 <strong>도박사의 오류</strong>라고 합니다.
+            </p>
+          </div>
+          <div class="insight-item">
+            <h3>2. 당첨 확률은 같지만 '분배 금액'은 다를 수 있습니다</h3>
+            <p>
+              <code>1, 2, 3, 4, 5, 6</code>과 무작위 조합의 1등 확률은 동일합니다. 다만 1~31 범위(생일·기념일)나
+              연속 숫자·기하학적 패턴은 많은 사람이 함께 고르기 쉬워, 당첨 시 1인당 나눠 받는 금액이 줄어들 수 있습니다.
+            </p>
+          </div>
+          <div class="insight-item">
+            <h3>3. 5게임이 모두 달라도 확률은 정확히 5배입니다</h3>
+            <p>
+              한 번에 5게임을 구매할 때 중복 조합만 피하면 1등 확률은 <code>5 / 8,145,060</code>이 됩니다.
+              본 생성기는 5게임(A~E) 간 중복 조합이 발생하지 않도록 자동 검사하며, 한 줄만 따로 재추첨할 때도 중복을 방지합니다.
+            </p>
+          </div>
+          <div class="insight-item">
+            <h3>4. 추첨 일정과 당첨금 수령 기한(1년)</h3>
+            <p>
+              로또 6/45 판매는 매주 토요일 오후 8시에 마감되며 오후 8시 35분경 생방송으로 추첨됩니다.
+              당첨금 지급 기한은 <strong>지급 개시일로부터 1년</strong>이며, 기한이 지나면 복권기금으로 귀속되므로 QR코드 확인을 권장합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="guide-banner">
+          <div class="guide-banner-text">
+            <strong>더 자세한 수학 공식과 당첨금 수령 절차가 궁금하신가요?</strong>
+            <span>조합 공식 유도, 판매액 배분 구조, 지급처별 수령 체크리스트까지 정리한 심화 가이드를 확인하세요.</span>
+          </div>
+          <a class="guide-banner-link" href="guide.html">완벽 가이드 읽기</a>
+        </div>
+      </section>
+
+      <!-- Original Content 4: FAQ -->
+      <section class="surface-card" aria-labelledby="faqHeading">
+        <div class="section-heading">
+          <span class="section-kicker">FAQ</span>
+          <h2 id="faqHeading">자주 묻는 질문</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>이 로또 번호 생성기는 완전 무료인가요? 회원가입이 필요한가요?</summary>
+            <div class="faq-answer">
+              네, 별도의 회원가입이나 로그인 없이 누구나 무료로 무제한 이용할 수 있습니다. 번호 생성, 고정수·제외수 필터,
+              복사, 세금 계산기까지 모든 기능이 브라우저에서 즉시 동작합니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>생성된 번호가 서버에 저장되거나 다른 사람과 공유되나요?</summary>
+            <div class="faq-answer">
+              아니요. 번호 추첨과 최근 5회 추천 기록은 모두 사용자의 기기(브라우저 메모리)에서만 처리되며 외부 서버로
+              전송되지 않습니다. 브라우저를 새로고침하면 추천 기록도 함께 초기화됩니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>추천된 번호로 구매하면 실제 당첨 확률이 높아지나요?</summary>
+            <div class="faq-answer">
+              아니요. 로또 6/45의 모든 8,145,060개 조합은 수학적으로 동일한 당첨 확률을 가집니다.
+              본 서비스는 특정 당첨을 예측하거나 보장하지 않으며, 편향 없는 무작위 번호 선택을 돕는 편의 도구입니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>화면의 '보너스' 번호는 실제 로또 용지에 마킹해야 하나요?</summary>
+            <div class="faq-answer">
+              실제 로또 6/45 구매 용지에는 <strong>본번호 6개</strong>만 마킹합니다. 보너스 번호는 추첨 방송에서 2등과 3등을
+              구분하기 위해 추가로 추첨되는 7번째 공이며, 본 도구에서는 참고용 및 모의 추첨 확인용으로 함께 표시해 드립니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>고정수와 제외수는 어떻게 활용하면 좋나요?</summary>
+            <div class="faq-answer">
+              티켓 하단의 <strong>맞춤 조건 설정</strong>을 펼치면 꼭 넣고 싶은 번호(고정수 최대 5개)와 빼고 싶은 번호(제외수 최대 20개)를
+              지정할 수 있습니다. 수동·반자동 조합을 직접 구성할 때 나머지 칸을 편향 없는 난수로 채우는 용도로 유용합니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>당첨금이 정확히 200만 원이면 세금을 내나요?</summary>
+            <div class="faq-answer">
+              아닙니다. 현행 소득세법상 건별 복권 당첨금이 <strong>200만 원 이하</strong>이면 과세최저한이 적용되어
+              소득세와 지방소득세가 부과되지 않습니다. 200만 원을 초과하는 경우에만 구매비 1,000원을 제외한 금액에 세율이 적용됩니다.
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <strong>Lotto Number Generator</strong>
+          <p>
+            본 사이트는 동행복권과 제휴하지 않은 독립적인 무료 유틸리티 및 정보 안내 페이지입니다.
+            모든 번호는 암호학적 난수로 무작위 추첨되며 당첨을 보장하지 않습니다.
+            복권은 만 19세 미만은 구매할 수 없으며, 여가 범위 내에서 건전하게 이용하시기 바랍니다.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="푸터 메뉴">
+          <a href="index.html">번호 생성기</a>
+          <a href="guide.html">확률·통계 가이드</a>
+          <a href="about.html">사이트 소개</a>
+          <a href="privacy.html">개인정보처리방침</a>
+          <a href="terms.html">이용약관</a>
+          <a href="contact.html">문의하기</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Lotto Number Generator. All rights reserved.</span>
+        <span>도박문제 상담전화 1336 (한국도박문제예방치유원)</span>
+      </div>
+    </div>
+  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      const GAME_LABELS = ["A", "B", "C", "D", "E"];
-      const MIN_NUM = 1;
-      const MAX_NUM = 45;
-      const PICK_COUNT = 6;
-      const MAX_HISTORY = 5;
-      const THEME_STORAGE_KEY = "lotto-theme";
-
-      const themeToggleBtn = document.getElementById("themeToggle");
-      const themeLabelEl = document.getElementById("themeLabel");
-      const gamesListEl = document.getElementById("gamesList");
-      const generateBtn = document.getElementById("generateBtn");
-      const generateBtnLabel = document.getElementById("generateBtnLabel");
-      const copyBtn = document.getElementById("copyBtn");
-      const copyBtnLabel = document.getElementById("copyBtnLabel");
-      const drawTimestampEl = document.getElementById("drawTimestamp");
-      const drawCountEl = document.getElementById("drawCount");
-      const historyPanelEl = document.getElementById("historyPanel");
-      const historyListEl = document.getElementById("historyList");
-      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-      const toastEl = document.getElementById("toast");
-
-      let currentGames = [];
-      let history = [];
-      let drawCount = 0;
-      let toastTimer = null;
-      let copyResetTimer = null;
-
-      /**
-       * Modulo bias 없는 안전한 정수 난수 반환 [min, max]
-       */
-      function randomInt(min, max) {
-        const range = max - min + 1;
-        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-          const maxUint = 0xffffffff;
-          const limit = maxUint - (maxUint % range);
-          const buf = new Uint32Array(1);
-          let value;
-          do {
-            window.crypto.getRandomValues(buf);
-            value = buf[0];
-          } while (value >= limit);
-          return min + (value % range);
-        }
-        return min + Math.floor(Math.random() * range);
-      }
-
-      function generateSingleGame() {
-        const pool = [];
-        for (let n = MIN_NUM; n <= MAX_NUM; n += 1) {
-          pool.push(n);
-        }
-        const totalPick = PICK_COUNT + 1;
-        // Fisher-Yates 부분 셔플 (본번호 6개 + 보너스 1개)
-        for (let i = pool.length - 1; i > pool.length - 1 - totalPick; i -= 1) {
-          const j = randomInt(0, i);
-          [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-        const picked = pool.slice(pool.length - totalPick);
-        const bonus = picked[0];
-        const numbers = picked.slice(1).sort((a, b) => a - b);
-        return { numbers, bonus };
-      }
-
-      function getGameKey(game) {
-        return `${game.numbers.join(",")}+${game.bonus}`;
-      }
-
-      function cloneGame(game) {
-        return { numbers: [...game.numbers], bonus: game.bonus };
-      }
-
-      function generateFiveGames() {
-        const games = [];
-        const seen = new Set();
-        while (games.length < GAME_LABELS.length) {
-          const game = generateSingleGame();
-          const key = getGameKey(game);
-          if (!seen.has(key)) {
-            seen.add(key);
-            games.push(game);
-          }
-        }
-        return games;
-      }
-
-      function getBallColorClass(num) {
-        if (num <= 10) return "yellow";
-        if (num <= 20) return "blue";
-        if (num <= 30) return "red";
-        if (num <= 40) return "gray";
-        return "green";
-      }
-
-      function getGameStats(nums) {
-        let odd = 0;
-        let sum = 0;
-        for (const n of nums) {
-          sum += n;
-          if (n % 2 !== 0) odd += 1;
-        }
-        const even = nums.length - odd;
-        return `본번호 홀 ${odd} : 짝 ${even} · 합 ${sum}`;
-      }
-
-      function formatTimestamp(date) {
-        const pad = (v) => String(v).padStart(2, "0");
-        return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-      }
-
-      function formatShortTime(date) {
-        const pad = (v) => String(v).padStart(2, "0");
-        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-      }
-
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove("show");
-        }, 2000);
-      }
-
-      function createRerollButton(rowIndex, enabled) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "reroll-btn";
-        btn.id = `rerollBtn${GAME_LABELS[rowIndex]}`;
-        btn.disabled = !enabled;
-        btn.setAttribute("aria-label", `${GAME_LABELS[rowIndex]} 게임만 다시 추천`);
-        btn.title = `${GAME_LABELS[rowIndex]} 게임만 다시 추천`;
-        btn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-            <polyline points="21 3 21 9 15 9" />
-          </svg>
-        `;
-        btn.addEventListener("click", () => rerollRow(rowIndex));
-        return btn;
-      }
-
-      function renderPlaceholderRows() {
-        gamesListEl.innerHTML = "";
-        GAME_LABELS.forEach((label, rowIndex) => {
-          const row = document.createElement("div");
-          row.className = "game-row";
-
-          const labelEl = document.createElement("div");
-          labelEl.className = "game-label";
-          labelEl.innerHTML = `<span class="game-letter">${label}</span><span class="game-mode">대기</span>`;
-
-          const wrap = document.createElement("div");
-          wrap.className = "balls-wrap";
-
-          const balls = document.createElement("div");
-          balls.className = "balls";
-          for (let i = 0; i < PICK_COUNT; i += 1) {
-            const dot = document.createElement("span");
-            dot.className = "ball placeholder";
-            dot.textContent = "?";
-            balls.appendChild(dot);
-          }
-
-          const sep = document.createElement("span");
-          sep.className = "bonus-sep";
-          sep.setAttribute("aria-hidden", "true");
-          sep.textContent = "+";
-          balls.appendChild(sep);
-
-          const bonusSlot = document.createElement("span");
-          bonusSlot.className = "bonus-slot";
-          const bonusDot = document.createElement("span");
-          bonusDot.className = "ball placeholder bonus";
-          bonusDot.textContent = "?";
-          bonusDot.setAttribute("aria-label", "보너스 번호 대기");
-          bonusSlot.appendChild(bonusDot);
-          balls.appendChild(bonusSlot);
-
-          wrap.appendChild(balls);
-          row.append(labelEl, wrap, createRerollButton(rowIndex, false));
-          gamesListEl.appendChild(row);
-        });
-      }
-
-      function renderGames(games, animateRowIndex = null) {
-        gamesListEl.innerHTML = "";
-        games.forEach((game, rowIndex) => {
-          const { numbers: nums, bonus } = game;
-          const label = GAME_LABELS[rowIndex];
-          const row = document.createElement("div");
-          row.className = "game-row";
-
-          const labelEl = document.createElement("div");
-          labelEl.className = "game-label";
-          labelEl.innerHTML = `<span class="game-letter">${label}</span><span class="game-mode">자동</span>`;
-
-          const wrap = document.createElement("div");
-          wrap.className = "balls-wrap";
-
-          const balls = document.createElement("div");
-          balls.className = "balls";
-
-          const shouldAnimate = animateRowIndex === null || animateRowIndex === rowIndex;
-          nums.forEach((num, ballIndex) => {
-            const ball = document.createElement("span");
-            ball.className = `ball filled ${getBallColorClass(num)}${shouldAnimate ? " pop" : ""}`;
-            if (shouldAnimate) {
-              const delayMs =
-                animateRowIndex === null
-                  ? rowIndex * 45 + ballIndex * 28
-                  : ballIndex * 32;
-              ball.style.setProperty("--delay", `${delayMs}ms`);
-            }
-            ball.textContent = String(num).padStart(2, "0");
-            ball.setAttribute("aria-label", `${num}`);
-            balls.appendChild(ball);
-          });
-
-          const sep = document.createElement("span");
-          sep.className = "bonus-sep";
-          sep.setAttribute("aria-hidden", "true");
-          sep.textContent = "+";
-          balls.appendChild(sep);
-
-          const bonusSlot = document.createElement("span");
-          bonusSlot.className = "bonus-slot";
-          const bonusBall = document.createElement("span");
-          bonusBall.className = `ball filled bonus ${getBallColorClass(bonus)}${shouldAnimate ? " pop" : ""}`;
-          if (shouldAnimate) {
-            const delayMs =
-              animateRowIndex === null
-                ? rowIndex * 45 + PICK_COUNT * 28 + 30
-                : PICK_COUNT * 32 + 30;
-            bonusBall.style.setProperty("--delay", `${delayMs}ms`);
-          }
-          bonusBall.textContent = String(bonus).padStart(2, "0");
-          bonusBall.title = "보너스 번호";
-          bonusBall.setAttribute("aria-label", `보너스 번호 ${bonus}`);
-          bonusSlot.appendChild(bonusBall);
-
-          const bonusCaption = document.createElement("span");
-          bonusCaption.className = "bonus-caption";
-          bonusCaption.setAttribute("aria-hidden", "true");
-          bonusCaption.textContent = "보너스";
-          bonusSlot.appendChild(bonusCaption);
-
-          balls.appendChild(bonusSlot);
-
-          const statsWrap = document.createElement("div");
-          statsWrap.className = "row-stats-wrap";
-          const stats = document.createElement("span");
-          stats.className = "row-stats";
-          stats.textContent = getGameStats(nums);
-          statsWrap.appendChild(stats);
-
-          wrap.append(balls, statsWrap);
-          row.append(labelEl, wrap, createRerollButton(rowIndex, true));
-          gamesListEl.appendChild(row);
-        });
-      }
-
-      function renderHistory() {
-        if (history.length === 0) {
-          historyPanelEl.classList.remove("visible");
-          historyListEl.innerHTML = "";
-          return;
-        }
-        historyPanelEl.classList.add("visible");
-        historyListEl.innerHTML = "";
-
-        history.forEach((entry) => {
-          const item = document.createElement("div");
-          item.className = "history-item";
-
-          const timeEl = document.createElement("span");
-          timeEl.className = "history-time";
-          timeEl.textContent = formatShortTime(entry.time);
-
-          const first = entry.games[0];
-          const previewEl = document.createElement("span");
-          previewEl.className = "history-preview";
-          previewEl.textContent = `A: ${first.numbers.map((n) => String(n).padStart(2, "0")).join(" ")} + ${String(first.bonus).padStart(2, "0")} 외 4게임`;
-
-          const restoreBtn = document.createElement("button");
-          restoreBtn.type = "button";
-          restoreBtn.className = "history-restore";
-          restoreBtn.textContent = "불러오기";
-          restoreBtn.addEventListener("click", () => {
-            currentGames = entry.games.map(cloneGame);
-            currentTimestamp = entry.time;
-            drawTimestampEl.textContent = formatTimestamp(entry.time);
-            renderGames(currentGames, null);
-            copyBtn.disabled = false;
-            showToast(`${formatShortTime(entry.time)} 추천 번호를 불러왔습니다.`);
-          });
-
-          item.append(timeEl, previewEl, restoreBtn);
-          historyListEl.appendChild(item);
-        });
-      }
-
-      function pushCurrentToHistory(timestamp) {
-        if (currentGames.length === 0) return;
-        history.unshift({
-          games: currentGames.map(cloneGame),
-          time: timestamp,
-        });
-        if (history.length > MAX_HISTORY) {
-          history.length = MAX_HISTORY;
-        }
-        renderHistory();
-      }
-
-      let currentTimestamp = null;
-
-      function handleGenerateAll() {
-        if (currentGames.length > 0 && currentTimestamp) {
-          pushCurrentToHistory(currentTimestamp);
-        }
-        currentGames = generateFiveGames();
-        currentTimestamp = new Date();
-        drawCount += 1;
-
-        drawTimestampEl.textContent = formatTimestamp(currentTimestamp);
-        drawCountEl.textContent = `${drawCount}회 추천`;
-        generateBtnLabel.textContent = "5게임 다시 추천받기";
-        copyBtn.disabled = false;
-
-        renderGames(currentGames, null);
-      }
-
-      function rerollRow(rowIndex) {
-        if (currentGames.length === 0) return;
-        const otherKeys = new Set(
-          currentGames
-            .filter((_, idx) => idx !== rowIndex)
-            .map(getGameKey)
-        );
-        let nextGame;
-        do {
-          nextGame = generateSingleGame();
-        } while (otherKeys.has(getGameKey(nextGame)));
-
-        currentGames[rowIndex] = nextGame;
-        currentTimestamp = new Date();
-        drawTimestampEl.textContent = formatTimestamp(currentTimestamp);
-
-        renderGames(currentGames, rowIndex);
-        const newBtn = document.getElementById(`rerollBtn${GAME_LABELS[rowIndex]}`);
-        if (newBtn) {
-          newBtn.classList.add("spinning");
-          setTimeout(() => newBtn.classList.remove("spinning"), 400);
-        }
-      }
-
-      function formatGamesForCopy() {
-        const lines = currentGames.map((game, idx) => {
-          const formatted = game.numbers.map((n) => String(n).padStart(2, "0")).join(", ");
-          const bonusStr = String(game.bonus).padStart(2, "0");
-          return `${GAME_LABELS[idx]}: ${formatted} + 보너스 ${bonusStr}`;
-        });
-        return `[로또 6/45 추천 번호]\n${lines.join("\n")}`;
-      }
-
-      async function handleCopyAll() {
-        if (currentGames.length === 0) return;
-        const text = formatGamesForCopy();
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.setAttribute("readonly", "");
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-          }
-          copyBtn.classList.add("copied");
-          copyBtnLabel.textContent = "복사됨";
-          showToast("5게임 번호가 클립보드에 복사되었습니다.");
-          if (copyResetTimer) clearTimeout(copyResetTimer);
-          copyResetTimer = setTimeout(() => {
-            copyBtn.classList.remove("copied");
-            copyBtnLabel.textContent = "전체 복사";
-          }, 1800);
-        } catch {
-          showToast("복사에 실패했습니다. 직접 선택해 복사해주세요.");
-        }
-      }
-
-      function getCurrentTheme() {
-        return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      }
-
-      function applyTheme(theme, persist = false) {
-        const nextTheme = theme === "dark" ? "dark" : "light";
-        const isDark = nextTheme === "dark";
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        if (themeToggleBtn) {
-          themeToggleBtn.setAttribute("aria-checked", String(isDark));
-          themeToggleBtn.setAttribute(
-            "aria-label",
-            isDark ? "라이트 모드로 전환" : "다크 모드로 전환"
-          );
-        }
-        if (themeLabelEl) {
-          themeLabelEl.textContent = isDark ? "다크" : "라이트";
-        }
-        if (persist) {
-          try {
-            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-          } catch {
-            // 저장소 접근이 차단된 환경에서는 현재 세션에만 적용
-          }
-        }
-      }
-
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener("click", () => {
-          const next = getCurrentTheme() === "dark" ? "light" : "dark";
-          applyTheme(next, true);
-        });
-      }
-
-      if (window.matchMedia) {
-        const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-        const handleSystemThemeChange = (event) => {
-          try {
-            const saved = localStorage.getItem(THEME_STORAGE_KEY);
-            if (saved === "dark" || saved === "light") return;
-          } catch {
-            return;
-          }
-          applyTheme(event.matches ? "dark" : "light", false);
-        };
-        if (typeof colorSchemeQuery.addEventListener === "function") {
-          colorSchemeQuery.addEventListener("change", handleSystemThemeChange);
-        }
-      }
-
-      generateBtn.addEventListener("click", handleGenerateAll);
-      copyBtn.addEventListener("click", handleCopyAll);
-      clearHistoryBtn.addEventListener("click", () => {
-        history = [];
-        renderHistory();
-        showToast("이전 추천 기록을 지웠습니다.");
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (event.code !== "Space") return;
-        const tag = event.target && event.target.tagName;
-        if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-          return;
-        }
-        event.preventDefault();
-        handleGenerateAll();
-      });
-
-      applyTheme(getCurrentTheme(), false);
-      renderPlaceholderRows();
-    })();
-  </script>
+  <script src="theme.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
